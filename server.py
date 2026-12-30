@@ -176,7 +176,7 @@ async function kirimDiskusi(e){
   if(r.ok){inp.value='';muatDiskusi();}else alert('Ditolak: '+(await r.text()));
   return false;
 }
-muat(); muatDiskusi();
+muat(); muatDiskusi(); setInterval(()=>{muat();muatDiskusi();},10000);
 </script></body></html>"""
 
 class Handler(BaseHTTPRequestHandler):
