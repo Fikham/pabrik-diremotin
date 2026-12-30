@@ -120,7 +120,7 @@ def mcp_call(name, args, agent):
 
 PAGE = """<!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pabrik Diremotin</title>
+<link rel="icon" href="/favicon.svg"><title>Pabrik Diremotin</title>
 <style>
 :root{--navy:#0e1a35;--lav:#c9b8ff;--oranye:#ff7a1a;--bg:#f4f0ff}
 *{box-sizing:border-box}body{margin:0;font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--navy)}
@@ -141,6 +141,7 @@ button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(
 <section><h2>💬 Ruang Diskusi</h2>
 <label>Room <select id="room" onchange="muatDiskusi()"></select></label>
 <div id="diskusi" style="max-height:420px;overflow-y:auto;padding-right:4px">Memuat…</div>
+<div id="draft" style="display:none;margin-top:10px"></div>
 <form onsubmit="return kirimDiskusi(event)" style="display:flex;gap:8px;margin-top:10px">
 <input id="pesan" placeholder="Tulis pesan sebagai Fikham…" style="flex:1;font:inherit;padding:8px;border:2px solid var(--navy)" required>
 <button type="submit">Kirim</button></form></section>
@@ -184,11 +185,12 @@ async function kirimDiskusi(e){
   e.preventDefault();
   const inp=document.getElementById('pesan');
   const r=await fetch('/api/discussion',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'web-'+Date.now()},
-    body:JSON.stringify({room:document.getElementById('room').value,text:inp.value})});
-  if(r.ok){inp.value='';muatDiskusi();}else alert('Ditolak: '+(await r.text()));
+    body:JSON.stringify({room:document.getElementById('room').value,text:inp.value,image:draftImage})});
+  if(r.ok){inp.value='';draftImage=null;document.getElementById('draft').style.display='none';muatDiskusi();}else alert('Ditolak: '+(await r.text()));
   return false;
 }
-document.addEventListener('paste',e=>{const item=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(!item)return;const r=new FileReader();r.onload=async()=>{const resp=await fetch('/api/discussion',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'web-img-'+Date.now()},body:JSON.stringify({room:document.getElementById('room').value,text:document.getElementById('pesan').value,image:r.result})});if(resp.ok){document.getElementById('pesan').value='';muatDiskusi();}else alert('Ditolak: '+(await resp.text()));};r.readAsDataURL(item.getAsFile());});
+let draftImage=null;
+document.addEventListener('paste',e=>{const item=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(!item)return;const r=new FileReader();r.onload=()=>{draftImage=r.result;const d=document.getElementById('draft');d.style.display='block';d.innerHTML=`<img src="${draftImage}" style="max-width:220px;border:2px solid var(--navy)"> <button type="button" onclick="draftImage=null;document.getElementById('draft').style.display='none'">Batal gambar</button>`;document.getElementById('pesan').focus();};r.readAsDataURL(item.getAsFile());});
 muat(); muatDiskusi(); setInterval(()=>{muat();muatDiskusi();},10000);
 </script></body></html>"""
 
@@ -222,8 +224,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
-        elif self.path == "/logo-diremotin-white.svg":
-            body = (DATA / "logo-diremotin-white.svg").read_bytes()
+        elif self.path in ("/logo-diremotin-white.svg", "/favicon.svg"):
+            body = (DATA / Path(self.path).name).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "image/svg+xml")
             self.send_header("Content-Length", str(len(body)))
