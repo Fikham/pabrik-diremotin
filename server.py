@@ -10,7 +10,7 @@ di server, tidak pernah di repo. Tanpa env itu, tulis hanya dari localhost.
 Kartu-izin runtime Muse TIDAK bisa dijawab lewat API (400), halaman
 hanya menunjuk chat agent untuk klik kartunya.
 """
-import json, os, sys, time
+import base64, json, os, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -32,17 +32,25 @@ def discussion(room=None):
     msgs = [m for m in d["messages"] if not room or m["room"] == room]
     return {"rooms": d["rooms"], "messages": msgs}
 
-def discussion_post(room, agent, text):
+def discussion_post(room, agent, text, image=None):
     room = (room or "umum").strip().lower()
     if not room or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in room):
         raise ValueError("room harus slug huruf kecil, angka, strip")
-    if not (text or "").strip(): raise ValueError("text kosong")
+    if not (text or "").strip() and not image: raise ValueError("text kosong")
     d = load("discussion.json")
     if not any(r["id"] == room for r in d["rooms"]):
         d["rooms"].append({"id": room, "title": room})
     ts = int(time.time())
     msg = {"id": f"msg-{ts}-{len(d['messages'])}", "room": room,
-           "agent": agent, "text": text.strip(), "ts": ts}
+           "agent": agent, "text": (text or "").strip(), "ts": ts}
+    if image:
+        head, _, b64 = image.partition(",")
+        ext = "png" if "png" in head else "jpg" if "jpeg" in head or "jpg" in head else "webp" if "webp" in head else None
+        if not ext or len(b64) > 8000000: raise ValueError("gambar tidak didukung atau terlalu besar")
+        up = DATA / "uploads"; up.mkdir(exist_ok=True)
+        name = f"{msg['id']}.{ext}"
+        (up / name).write_bytes(base64.b64decode(b64))
+        msg["image"] = f"/uploads/{name}"
     d["messages"].append(msg); save("discussion.json", d)
     return msg
 
@@ -168,7 +176,7 @@ async function muatDiskusi(){
   const dekatBawah=box.dataset.pertama!=='1'||box.scrollHeight-box.scrollTop-box.clientHeight<80;
   const posisi=box.scrollTop;
   box.innerHTML=d.messages.map(m=>
-    `<div class="card"><span class="badge">${esc(m.agent)}</span> <small>${new Date(m.ts*1000).toLocaleString('id-ID')}</small><br>${esc(m.text)}</div>`
+    `<div class="card"><span class="badge">${esc(m.agent)}</span> <small>${new Date(m.ts*1000).toLocaleString('id-ID')}</small><br>${esc(m.text)}${m.image?`<br><img src="${esc(m.image)}" style="max-width:100%;border:2px solid var(--navy);margin-top:6px">`:''}</div>`
   ).join('')||'Belum ada pesan di room ini.';
   box.scrollTop=dekatBawah?box.scrollHeight:posisi;box.dataset.pertama='1';
 }
@@ -180,6 +188,7 @@ async function kirimDiskusi(e){
   if(r.ok){inp.value='';muatDiskusi();}else alert('Ditolak: '+(await r.text()));
   return false;
 }
+document.addEventListener('paste',e=>{const item=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(!item)return;const r=new FileReader();r.onload=async()=>{const resp=await fetch('/api/discussion',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'web-img-'+Date.now()},body:JSON.stringify({room:document.getElementById('room').value,text:document.getElementById('pesan').value,image:r.result})});if(resp.ok){document.getElementById('pesan').value='';muatDiskusi();}else alert('Ditolak: '+(await resp.text()));};r.readAsDataURL(item.getAsFile());});
 muat(); muatDiskusi(); setInterval(()=>{muat();muatDiskusi();},10000);
 </script></body></html>"""
 
@@ -217,6 +226,15 @@ class Handler(BaseHTTPRequestHandler):
             body = (DATA / "logo-diremotin-white.svg").read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body)
+        elif self.path.startswith("/uploads/"):
+            name = Path(self.path).name
+            f = DATA / "uploads" / name
+            if not f.exists(): return self.send_json(404, {"error": "tidak ditemukan"})
+            body = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png" if name.endswith(".png") else "image/jpeg" if name.endswith(".jpg") else "image/webp")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
         elif self.path.startswith("/api/discussion"):
@@ -319,7 +337,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = {"ok": True, "card": card}
         elif self.path == "/api/discussion":
             try:
-                msg = discussion_post(data.get("room", "umum"), agent, data.get("text", ""))
+                msg = discussion_post(data.get("room", "umum"), agent, data.get("text", ""), data.get("image"))
             except ValueError as e:
                 return self.send_json(400, {"error": str(e)})
             result = {"ok": True, "message": msg}
