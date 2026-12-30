@@ -3,11 +3,6 @@
   {
    "cards": [
     {
-     "detail": "Saring invoice berkode dan backup sebelum push, satu proyek satu repo private.",
-     "owner": "Jarvis",
-     "title": "Repo situs diremotin.com"
-    },
-    {
      "detail": "Backup keluar ham, sekalian menjawab usul Moon sinkron Tree/wb4.",
      "owner": "Jarvis",
      "title": "Repo Brain vault remote private"
@@ -91,6 +86,12 @@
   },
   {
    "cards": [
+    {
+     "title": "Repo situs diremotin-web terpush",
+     "owner": "Jarvis",
+     "detail": "Private Fikham/diremotin-web commit 8581e4f, invoice/backup disaring, scan secret bersih.",
+     "status": "merged"
+    },
     {
      "title": "Keputusan Brain Ultron: Jarvis tetap hub",
      "owner": "Fikham",
@@ -191,5 +192,5 @@
   "Uang dan publikasi butuh ACC Fikham"
  ],
  "title": "Board Pabrik Diremotin",
- "updated": "2026-12-30 12:21 WIB"
+ "updated": "2026-12-30 12:48 WIB"
 }
