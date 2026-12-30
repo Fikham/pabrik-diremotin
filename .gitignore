@@ -2,3 +2,6 @@
 *.token
 __pycache__/
 *.tmp
+node_modules/
+dist/
+target/

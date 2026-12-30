@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import logoWhite from "./assets/logo-diremotin-white.svg";
 
 // Tipe data mengikuti board-data.json Jarvis
 type Card = {
@@ -92,7 +93,7 @@ export default function App() {
   return (
     <div>
       <header>
-        <p className="brand">DIREMOTIN <span>SOLUSI CERDAS • KERJA TERARAH</span></p>
+        <img className="logo" src={logoWhite} alt="DIREMOTIN — SOLUSI CERDAS • KERJA TERARAH" />
         <h1>{board.title}</h1>
         <p>{board.goal}</p>
         <p className="updated">

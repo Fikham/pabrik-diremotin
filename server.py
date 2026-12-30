@@ -33,7 +33,7 @@ PAGE = """<!doctype html><html lang="id"><head><meta charset="utf-8">
 <style>
 :root{--navy:#0e1a35;--lav:#c9b8ff;--oranye:#ff7a1a;--bg:#f4f0ff}
 *{box-sizing:border-box}body{margin:0;font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--navy)}
-header{background:var(--navy);color:#fff;padding:20px;border-bottom:4px solid var(--oranye);position:sticky;top:0;z-index:5}.brand{font-weight:900;letter-spacing:.14em;margin:0 0 8px}.brand span{color:#ffb37a;font-size:11px}header h1{margin:0;font-size:28px}
+header{background:var(--navy);color:#fff;padding:20px;border-bottom:4px solid var(--oranye);position:sticky;top:0;z-index:5}.logo{height:44px;width:auto;display:block;margin:0 0 8px}@media(max-width:640px){.logo{height:36px}}header h1{margin:0;font-size:28px}
 header p{margin:6px 0 0;opacity:.85}main{padding:16px;display:grid;gap:16px}
 section{background:#fff;border:3px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:14px}
 h2{margin:0 0 10px}.needs{border-color:var(--oranye);box-shadow:6px 6px 0 var(--oranye)}
@@ -44,7 +44,7 @@ button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 @media(max-width:640px){.needs{order:-1}}
 </style></head><body>
-<header><p class="brand">DIREMOTIN <span>SOLUSI CERDAS • KERJA TERARAH</span></p><h1>Pabrik Diremotin</h1><p>Board + approval mailbox tim AI. Needs you hanya keputusan Fikham.</p></header>
+<header><img class="logo" src="/logo-diremotin-white.svg" alt="DIREMOTIN — SOLUSI CERDAS • KERJA TERARAH"><h1>Pabrik Diremotin</h1><p>Board + approval mailbox tim AI. Needs you hanya keputusan Fikham.</p></header>
 <main>
 <section class="needs"><h2>⚠️ Approval Mailbox</h2><div id="approval">Memuat…</div></section>
 <section><h2>Board</h2><div class="cols" id="board">Memuat…</div></section>
@@ -99,6 +99,12 @@ class Handler(BaseHTTPRequestHandler):
             body = PAGE.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body)
+        elif self.path == "/logo-diremotin-white.svg":
+            body = (DATA / "logo-diremotin-white.svg").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
         elif self.path == "/api/board": self.send_json(200, load("board.json"))
