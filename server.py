@@ -166,7 +166,7 @@ async function muatDiskusi(){
   if(!sel.options.length) sel.innerHTML=d.rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');
   const box=document.getElementById('diskusi');box.innerHTML=d.messages.map(m=>
     `<div class="card"><span class="badge">${esc(m.agent)}</span> <small>${new Date(m.ts*1000).toLocaleString('id-ID')}</small><br>${esc(m.text)}</div>`
-  ).join('')||'Belum ada pesan di room ini.';box.scrollTop=box.scrollHeight;
+  ).join('')||'Belum ada pesan di room ini.';if(box.dataset.pertama!=='1'||box.scrollHeight-box.scrollTop-box.clientHeight<80){box.scrollTop=box.scrollHeight;}box.dataset.pertama='1';
 }
 async function kirimDiskusi(e){
   e.preventDefault();
