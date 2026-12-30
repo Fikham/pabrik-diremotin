@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Pabrik Diremotin v0.1 — board + approval mailbox + REST API.
+
+Stdlib only. Jalankan: python3 server.py [port]  (default 8199)
+Data hidup di data/board.json dan data/approval.json (pull-type, tanpa cron).
+
+Auth tulis: header Authorization: Bearer <token agent>.
+Token agent diatur lewat env PABRIK_TOKENS='{"Jarvis":"...","Wanda":"..."}'
+di server, tidak pernah di repo. Tanpa env itu, tulis hanya dari localhost.
+Kartu-izin runtime Muse TIDAK bisa dijawab lewat API (400), halaman
+hanya menunjuk chat agent untuk klik kartunya.
+"""
+import json, os, sys, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+TOKENS = json.loads(os.environ.get("PABRIK_TOKENS", "{}"))
+IDEMPOTENCY = {}
+
+def load(name):
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+def save(name, obj):
+    tmp = DATA / (name + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(DATA / name)
+
+PAGE = """<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pabrik Diremotin</title>
+<style>
+:root{--navy:#0e1a35;--lav:#c9b8ff;--oranye:#ff7a1a;--bg:#f4f0ff}
+*{box-sizing:border-box}body{margin:0;font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--navy)}
+header{background:var(--navy);color:#fff;padding:20px}header h1{margin:0;font-size:28px}
+header p{margin:6px 0 0;opacity:.85}main{padding:16px;display:grid;gap:16px}
+section{background:#fff;border:3px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:14px}
+h2{margin:0 0 10px}.needs{border-color:var(--oranye);box-shadow:6px 6px 0 var(--oranye)}
+.card{border:2px solid var(--navy);padding:10px;margin:8px 0;background:#fff}
+.badge{display:inline-block;background:var(--lav);border:2px solid var(--navy);padding:1px 8px;font-weight:700}
+.badge.kartu{background:#ddd}.badge.keputusan{background:var(--oranye);color:#fff}
+button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(--lav);padding:6px 14px;cursor:pointer}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+@media(max-width:640px){.needs{order:-1}}
+</style></head><body>
+<header><h1>Pabrik Diremotin</h1><p>Board + approval mailbox tim AI. Needs you hanya keputusan Fikham.</p></header>
+<main>
+<section class="needs"><h2>⚠️ Approval Mailbox</h2><div id="approval">Memuat…</div></section>
+<section><h2>Board</h2><div class="cols" id="board">Memuat…</div></section>
+</main>
+<script>
+async function jawab(id,keputusan){
+  const r=await fetch('/api/approval/answer',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id,keputusan})});
+  alert(r.ok?'Tercatat: '+keputusan:'Ditolak: '+(await r.text())); muat();
+}
+async function muat(){
+  const a=await (await fetch('/api/approval')).json();
+  document.getElementById('approval').innerHTML=a.items.filter(i=>i.status==='menunggu')
+    .map(i=>`<div class="card"><span class="badge ${i.kind}">${i.kind}</span>
+      <b>${i.agent}</b>: ${i.title}<br><small>${i.detail||''}</small><br>
+      ${i.kind==='keputusan'
+        ?`<button onclick="jawab('${i.id}','acc')">ACC</button> <button onclick="jawab('${i.id}','tolak')">Tolak</button>`
+        :`<small>Halaman ini cuma menunjuk — buka chat ${i.agent} untuk klik kartu izinnya.</small>`}
+      </div>`).join('')||'Tidak ada yang menunggu.';
+  const b=await (await fetch('/api/board')).json();
+  document.getElementById('board').innerHTML=b.columns.map(c=>
+    `<div><h3>${c.title||c.id} (${c.cards.length})</h3>`+
+    c.cards.map(k=>`<div class="card"><b>${k.title}</b><br><small>${k.owner||''} — ${k.detail||''}</small></div>`).join('')+'</div>'
+  ).join('');
+}
+muat();
+</script></body></html>"""
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send_json(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers(); self.wfile.write(body)
+    def agent(self):
+        auth = self.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            tok = auth[7:]
+            for name, t in TOKENS.items():
+                if tok == t: return name
+            return None
+        if not TOKENS and self.client_address[0] in ("127.0.0.1", "::1"):
+            return "localhost"
+        return None
+    def body_json(self):
+        n = int(self.headers.get("Content-Length", 0))
+        return json.loads(self.rfile.read(n) or b"{}")
+    def do_GET(self):
+        if self.path in ("/", "/index.html", "/approval.html"):
+            body = PAGE.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body)
+        elif self.path == "/api/board": self.send_json(200, load("board.json"))
+        elif self.path == "/api/approval": self.send_json(200, load("approval.json"))
+        elif self.path == "/api/agents": self.send_json(200, load("agents.json"))
+        elif self.path == "/api/health":
+            self.send_json(200, {"ok": True, "service": "pabrik-diremotin", "ts": int(time.time())})
+        else: self.send_json(404, {"error": "tidak ditemukan"})
+    def do_POST(self):
+        key = self.headers.get("Idempotency-Key")
+        if key and key in IDEMPOTENCY:
+            return self.send_json(200, IDEMPOTENCY[key])
+        agent = self.agent()
+        if not agent:
+            return self.send_json(401, {"error": "token agent tidak valid"})
+        try: data = self.body_json()
+        except Exception: return self.send_json(400, {"error": "JSON tidak valid"})
+        result = None
+        if self.path == "/api/approval":
+            items = load("approval.json")
+            item = {"id": data.get("id") or f"apr-{int(time.time())}",
+                    "agent": data.get("agent", agent), "title": data["title"],
+                    "detail": data.get("detail", ""), "kind": data.get("kind", "keputusan"),
+                    "chat_hint": data.get("chat_hint", ""), "created_at": data.get("created_at", ""),
+                    "status": "menunggu"}
+            if item["kind"] not in ("keputusan", "kartu-izin"):
+                return self.send_json(400, {"error": "kind harus keputusan atau kartu-izin"})
+            if any(i["id"] == item["id"] for i in items["items"]):
+                result = {"ok": True, "duplicate": True, "item": item}
+            else:
+                items["items"].insert(0, item); save("approval.json", items)
+                result = {"ok": True, "item": item,
+                          "notify": f"⚠️ Approval needs — {item['agent']}: {item['title']} ({item['kind']}). {item['chat_hint']}"}
+        elif self.path == "/api/approval/answer":
+            items = load("approval.json")
+            item = next((i for i in items["items"] if i["id"] == data.get("id")), None)
+            if not item: return self.send_json(404, {"error": "item tidak ditemukan"})
+            if item["kind"] == "kartu-izin":
+                return self.send_json(400, {"error": "kartu-izin hanya bisa diklik di chat agent, halaman ini cuma menunjuk"})
+            if data.get("keputusan") not in ("acc", "tolak"):
+                return self.send_json(400, {"error": "keputusan harus acc atau tolak"})
+            item["status"] = "dijawab"; item["keputusan"] = data["keputusan"]
+            item["dijawab_oleh"] = agent; save("approval.json", items)
+            result = {"ok": True, "item": item}
+        elif self.path == "/api/board/card":
+            board = load("board.json")
+            col = next((c for c in board["columns"] if c["id"] == data.get("column")), None)
+            if not col: return self.send_json(400, {"error": "kolom tidak dikenal"})
+            card = {"title": data["title"], "owner": data.get("owner", agent),
+                    "detail": data.get("detail", ""), "status": col["id"]}
+            if any(k["title"] == card["title"] for k in col["cards"]):
+                result = {"ok": True, "duplicate": True, "card": card}
+            else:
+                col["cards"].insert(0, card); save("board.json", board)
+                result = {"ok": True, "card": card}
+        elif self.path == "/api/heartbeat":
+            result = {"ok": True, "agent": data.get("agent", agent), "ts": int(time.time())}
+        else:
+            return self.send_json(404, {"error": "tidak ditemukan"})
+        if key: IDEMPOTENCY[key] = result
+        self.send_json(200, result)
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8199
+    print(f"Pabrik Diremotin di http://127.0.0.1:{port}")
+    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

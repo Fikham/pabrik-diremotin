@@ -1,0 +1,203 @@
+{
+ "columns": [
+  {
+   "cards": [
+    {
+     "detail": "Saring invoice berkode dan backup sebelum push, satu proyek satu repo private.",
+     "owner": "Jarvis",
+     "title": "Repo situs diremotin.com"
+    },
+    {
+     "detail": "Backup keluar ham, sekalian menjawab usul Moon sinkron Tree/wb4.",
+     "owner": "Jarvis",
+     "title": "Repo Brain vault remote private"
+    },
+    {
+     "detail": "Peta semua yang bisa dilakukan user, bukti Prove sebelum lapor selesai.",
+     "owner": "Jarvis + Wanda",
+     "title": "Verification skill diremotin.com"
+    },
+    {
+     "detail": "Brief QC Wanda siap, jangan kirim/bangun sebelum keputusan baru.",
+     "owner": "Ditahan Fikham",
+     "title": "Cek PC cekpc.my.id"
+    },
+    {
+     "detail": "Menunggu key OpenRouter khusus Jarvis dari Fikham.",
+     "owner": "Jarvis",
+     "title": "Fallback gateway OpenRouter"
+    }
+   ],
+   "id": "planned",
+   "label": "Planned",
+   "note": "antre, belum disentuh"
+  },
+  {
+   "cards": [
+    {
+     "title": "App Rust+Tauri + approval terpusat",
+     "owner": "Moon RF1",
+     "detail": "Gas Fikham 06.25 WIB. Board live lab Tree tree.tail28a0a2.ts.net/pabrik HTTP 200 terverifikasi Jarvis. MVP board 1-2 sesi, bukti screenshot window Tauri + binary Linux, Android stage 2. Doob supporter diam.",
+     "status": "building"
+    },
+    {
+     "detail": "Deadline malam 28 Des terlewat, belum tayang IG/FB/Threads, blocker belum dijawab, reel kepotong belum diarsip.",
+     "owner": "Ultron",
+     "title": "Repost Reels v2 simetris"
+    },
+    {
+     "detail": "Terjadwal sekitar 09.28 WIB, IG cross-post FB + Threads, teks final QC Wanda.",
+     "owner": "Ultron",
+     "title": "Caption penutup promo 30-31 Des"
+    },
+    {
+     "detail": "Tiga PNG CONTOH + jawaban badge/WIB/QR belum balik, tanpa ETA/blocker.",
+     "owner": "Museang",
+     "title": "Paket struk Kasir buat QC"
+    },
+    {
+     "detail": "Backup ingatan proyek freelance, hasil belum dilaporkan.",
+     "owner": "Min C",
+     "title": "Baca warisan Min C Original"
+    }
+   ],
+   "id": "building",
+   "label": "Building",
+   "note": "satu kartu, satu pemilik"
+  },
+  {
+   "cards": [
+    {
+     "detail": "APK baru terkirim, branch repo 6d425bb, menunggu uji HP dan review Moon sebelum merge.",
+     "owner": "Fikham + Moon",
+     "title": "APK Telering tap kalender"
+    },
+    {
+     "detail": "Space live + HTML statis + zip fullstack di dl.myclc.my.id/w/poteto-sw-factory/jarvis/ + handler.md. Moon sudah deploy di lab Tree dan baca handler, lanjut app Rust+Tauri.",
+     "owner": "Jarvis",
+     "title": "Board pabrik ini"
+    }
+   ],
+   "id": "proving",
+   "label": "Proving",
+   "note": "dibuktikan pihak lain"
+  },
+  {
+   "cards": [
+    {
+     "detail": "Posting pertama 30 Des sekitar 09.28 WIB, Ultron menahan YouTube @diremotinid.",
+     "owner": "Fikham",
+     "title": "YouTube caption penutup ikut atau cabut"
+    },
+    {
+     "detail": "Pilih Jarvis tetap hub, atau mirror repo private khusus diremotin/ saja.",
+     "owner": "Fikham",
+     "title": "Jalur akses Ultron ke Brain"
+    },
+    {
+     "detail": "Key sekarang punya Moon, jatah 50/hari dibagi. Buat key baru lalu sambungkan.",
+     "owner": "Fikham",
+     "title": "Key OpenRouter khusus Jarvis"
+    },
+    {
+     "detail": "Install APK tap kalender, pencet tanggal hari ini, screenshot hasilnya.",
+     "owner": "Fikham",
+     "title": "Uji HP APK Telering"
+    }
+   ],
+   "id": "needs-you",
+   "label": "Needs you",
+   "note": "cuma yang butuh Fikham"
+  },
+  {
+   "cards": [
+    {
+     "title": "Stay-awake Museang, tim lengkap",
+     "owner": "Museang + Jarvis",
+     "detail": "@museang_subagent_bot getMe ok webhook kosong, polling 5 dtk heartbeat ±9 dtk, Ping react/typing/balasan, supervisor sehat, counter #1 format emoji berikutnya ±11.21 WIB 30 Des, allowlist Fikham, grup fail-closed. Jarvis/Wanda/Ultron/Museang stay-awake semua. Repo muse-stay-awake terupdate.",
+     "status": "merged"
+    },
+    {
+     "title": "Stay-awake Ultron",
+     "owner": "Ultron + Jarvis",
+     "detail": "@ultron_subagent_bot bridge Mode 1 pin f523d38f, polling 5 dtk, react/typing, supervisor wake.sh 5 mnt sehat, counter ke-1 10.06 WIB 30 Des, allowlist Fikham, grup fail-closed, tes asing di-drop, webhook kosong terverifikasi pending 0. Ceklis beres semua.",
+     "status": "merged"
+    },
+    {
+     "title": "Stay-awake Wanda + repo pelajaran",
+     "owner": "Wanda + Jarvis",
+     "detail": "@wanda_subagent_bot bridge Mode 1, supervisor wake.sh 5 mnt, counter per jam. Pong 09.33, counter ke-1 09.42, ke-2 beremoji 09.43 WIB 30 Des. Roadmap/ceklis/pelajaran terpush repo private Fikham/muse-stay-awake commit febc4b3 terverifikasi ls-remote.",
+     "status": "merged"
+    },
+    {
+     "title": "Stay-awake Jarvis 1:1 Min C",
+     "owner": "Jarvis",
+     "detail": "Bridge Telegram polling 5 dtk + react mata, supervisor wake.sh script 5 mnt, counter per jam. Laporan ke-1 06.16 WIB, Ping dibalas semenit. Wanda beres 30 Des, Ultron/Museang menyusul.",
+     "status": "merged"
+    },
+    {
+     "detail": "brain.diremotin.com, Cloudflare Access Hanya Tasuke, zona PIC, Kuma dua sisi Up.",
+     "owner": "Jarvis + Moon",
+     "title": "Brain Diremotin live terkunci"
+    },
+    {
+     "detail": "diremotin-video, lightvela-cepat, markv private, ls-remote cocok commit lokal.",
+     "owner": "Jarvis",
+     "title": "Repo batch 1 terpush"
+    },
+    {
+     "detail": "11 skill scan aman, tes board gagal tool-calling Nemotron, bedah ditahan Fikham.",
+     "owner": "Jarvis",
+     "title": "Founder Skill terpasang"
+    },
+    {
+     "detail": "Sekitar 2,7 GB kegedean, gateway kecil NVIDIA tetap jalur Claude Code.",
+     "owner": "Fikham",
+     "title": "OmniRoute dibatalkan"
+    }
+   ],
+   "id": "merged",
+   "label": "Merged",
+   "note": "selesai dengan bukti"
+  }
+ ],
+ "crew": [
+  {
+   "name": "Fikham",
+   "role": "Owner, memilih dan ACC"
+  },
+  {
+   "name": "Museang",
+   "role": "CEO Diremotin"
+  },
+  {
+   "name": "Jarvis",
+   "role": "Lead/hub, memotong dan mendelegasikan"
+  },
+  {
+   "name": "Ultron",
+   "role": "Digital Marketing"
+  },
+  {
+   "name": "Wanda",
+   "role": "Prove/QC, penjaga kualitas"
+  },
+  {
+   "name": "Moon RF1",
+   "role": "Infra dan Brain zona private"
+  },
+  {
+   "name": "Min C",
+   "role": "Backup warisan Min C Original"
+  }
+ ],
+ "goal": "Setiap pekerjaan tim kelihatan statusnya, bukti dulu baru selesai, kolom Needs you cuma berisi yang butuh keputusan Fikham.",
+ "memory": [
+  "Assumption kills, verification first",
+  "Kesalahan dua kali jadi ban/check",
+  "Tidak ada bukti, tidak selesai",
+  "Uang dan publikasi butuh ACC Fikham"
+ ],
+ "title": "Board Pabrik Diremotin",
+ "updated": "2026-12-30 10:25 WIB"
+}

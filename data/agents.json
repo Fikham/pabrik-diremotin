@@ -1,0 +1,7 @@
+{"agents":[
+ {"name":"Jarvis","role":"Manager Assistant / hub delegasi","bot":"@jarvis_subagent_bot","stay_awake":true},
+ {"name":"Museang","role":"CEO Diremotin","bot":"@museang_subagent_bot","stay_awake":true},
+ {"name":"Ultron","role":"Digital Marketing","bot":"@ultron_subagent_bot","stay_awake":true},
+ {"name":"Wanda","role":"Penjaga kualitas","bot":"@wanda_subagent_bot","stay_awake":true},
+ {"name":"Moon RF1","role":"Delegator Hermes","bot":"@moonafic_ham_bot","stay_awake":true}
+]}
