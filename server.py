@@ -27,6 +27,60 @@ def save(name, obj):
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(DATA / name)
 
+MCP_TOOLS = [
+ {"name": "board_list", "description": "Baca board pabrik semua kolom dan kartu",
+  "inputSchema": {"type": "object", "properties": {}}},
+ {"name": "card_add", "description": "Tambah kartu ke kolom board (planned/building/proving/needs-you/merged)",
+  "inputSchema": {"type": "object", "required": ["column", "title"],
+   "properties": {"column": {"type": "string"}, "title": {"type": "string"},
+                  "owner": {"type": "string"}, "detail": {"type": "string"}}}},
+ {"name": "approval_list", "description": "Daftar item approval mailbox",
+  "inputSchema": {"type": "object", "properties": {}}},
+ {"name": "approval_create", "description": "Buat item approval keputusan/kartu-izin untuk Fikham",
+  "inputSchema": {"type": "object", "required": ["agent", "title"],
+   "properties": {"agent": {"type": "string"}, "title": {"type": "string"},
+                  "detail": {"type": "string"}, "kind": {"type": "string"},
+                  "chat_hint": {"type": "string"}}}},
+ {"name": "agents_list", "description": "Daftar agent tim dan status stay-awake",
+  "inputSchema": {"type": "object", "properties": {}}},
+ {"name": "heartbeat_report", "description": "Lapor heartbeat stay-awake agent",
+  "inputSchema": {"type": "object", "required": ["agent"],
+   "properties": {"agent": {"type": "string"}}}},
+]
+
+def mcp_call(name, args, agent):
+    # Kartu-izin tidak bisa dijawab lewat MCP: tidak ada tool answer.
+    if name == "board_list": return load("board.json")
+    if name == "agents_list": return load("agents.json")
+    if name == "approval_list": return load("approval.json")
+    if name == "heartbeat_report":
+        return {"ok": True, "agent": args.get("agent", agent), "ts": int(time.time())}
+    if name == "card_add":
+        board = load("board.json")
+        col = next((c for c in board["columns"] if c["id"] == args["column"]), None)
+        if not col: raise ValueError("kolom tidak dikenal")
+        card = {"title": args["title"], "owner": args.get("owner", agent),
+                "detail": args.get("detail", ""), "status": col["id"]}
+        if not any(k["title"] == card["title"] for k in col["cards"]):
+            col["cards"].insert(0, card); save("board.json", board)
+        return {"ok": True, "card": card}
+    if name == "approval_create":
+        kind = args.get("kind", "keputusan")
+        if kind not in ("keputusan", "kartu-izin"):
+            raise ValueError("kind harus keputusan atau kartu-izin")
+        items = load("approval.json")
+        item = {"id": args.get("id") or f"apr-{int(time.time())}",
+                "agent": args.get("agent", agent), "title": args["title"],
+                "detail": args.get("detail", ""), "kind": kind,
+                "chat_hint": args.get("chat_hint", ""), "created_at": "",
+                "status": "menunggu"}
+        if not any(i["id"] == item["id"] for i in items["items"]):
+            items["items"].insert(0, item); save("approval.json", items)
+        return {"ok": True, "item": item,
+                "notify": f"\u26a0\ufe0f Approval needs \u2014 {item['agent']}: {item['title']} ({item['kind']}). {item['chat_hint']}"}
+    raise ValueError(f"tool tidak dikenal: {name}")
+
+
 PAGE = """<!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pabrik Diremotin</title>
@@ -115,7 +169,48 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/health":
             self.send_json(200, {"ok": True, "service": "pabrik-diremotin", "ts": int(time.time())})
         else: self.send_json(404, {"error": "tidak ditemukan"})
+
+    def do_mcp(self):
+        # MCP over HTTP: Bearer token agent wajib, tanpa kecuali localhost.
+        auth = self.headers.get("Authorization", "")
+        agent = None
+        if auth.startswith("Bearer "):
+            for name, t in TOKENS.items():
+                if auth[7:] == t: agent = name
+        if not agent:
+            return self.send_json(401, {"jsonrpc": "2.0", "id": None,
+                "error": {"code": -32001, "message": "token agent tidak valid"}})
+        try: req = self.body_json()
+        except Exception:
+            return self.send_json(400, {"jsonrpc": "2.0", "id": None,
+                "error": {"code": -32700, "message": "JSON tidak valid"}})
+        method, rid = req.get("method"), req.get("id")
+        if method == "notifications/initialized" or rid is None:
+            self.send_response(202); self.send_header("Content-Length", "0")
+            self.end_headers(); return
+        if method == "initialize":
+            result = {"protocolVersion": "2024-11-05",
+                      "capabilities": {"tools": {}},
+                      "serverInfo": {"name": "pabrik-diremotin", "version": "0.1.0"}}
+        elif method == "tools/list":
+            result = {"tools": MCP_TOOLS}
+        elif method == "tools/call":
+            p = req.get("params", {})
+            try:
+                out = mcp_call(p["name"], p.get("arguments", {}), agent)
+                result = {"content": [{"type": "text",
+                          "text": json.dumps(out, ensure_ascii=False)}]}
+            except Exception as e:
+                result = {"content": [{"type": "text", "text": f"error: {e}"}],
+                          "isError": True}
+        elif method == "ping":
+            result = {}
+        else:
+            return self.send_json(200, {"jsonrpc": "2.0", "id": rid,
+                "error": {"code": -32601, "message": "method tidak dikenal"}})
+        self.send_json(200, {"jsonrpc": "2.0", "id": rid, "result": result})
     def do_POST(self):
+        if self.path == "/mcp": return self.do_mcp()
         key = self.headers.get("Idempotency-Key")
         if key and key in IDEMPOTENCY:
             return self.send_json(200, IDEMPOTENCY[key])

@@ -11,3 +11,4 @@
 - 2026-12-30: desktop sinkron API pabrik.diremotin.com via config lokal CF Access service token + Bearer agent, fallback lokal, target bundle nsis/msi. Token agent desktop di .env ham izin 600.
 - 2026-12-30: patch otomatis mailbox tools/approval_notify.py, tes dummy idempotency + tolak bersih, aturan AGENTS Jarvis.
 - 2026-12-30: template sesi dev tools/new_project.py dari templates/ BRIEF/LOG/handler, tes dummy /tmp commit 1eef8f1 placeholder bersih folder ada ditolak, dummy dihapus.
+- 2026-12-30: MCP over HTTP POST /mcp di server.py, Bearer wajib, 6 tools sama stdio, tes lokal PASS tanpa token 401. Belum deploy.
