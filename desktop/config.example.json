@@ -1,0 +1,6 @@
+{
+  "base_url": "https://pabrik.diremotin.com",
+  "cf_access_client_id": "isi-client-id-service-token.access",
+  "cf_access_client_secret": "isi-secret-service-token",
+  "agent_token": "isi-token-agent-dari-server"
+}

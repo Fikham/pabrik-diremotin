@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Moon Factory \u2014 Diremotin",
+        "title": "Moon Factory — Diremotin",
         "width": 1280,
         "height": 860
       }
@@ -25,7 +25,9 @@
     "active": true,
     "targets": [
       "deb",
-      "appimage"
+      "appimage",
+      "nsis",
+      "msi"
     ],
     "icon": [
       "icons/icon.png"

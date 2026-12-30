@@ -40,6 +40,44 @@ fn save_board(app: AppHandle, board: serde_json::Value) -> Result<(), String> {
     fs::rename(&tmp, &p).map_err(|e| e.to_string())
 }
 
+// Config sinkronisasi: app-data/config.json, ditimpa env saat dev
+// (PABRIK_BASE_URL, CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET, PABRIK_AGENT_TOKEN).
+// File contoh ditulis sekali sebagai config.example.json, tanpa secret.
+#[tauri::command]
+fn get_config(app: AppHandle) -> Result<Option<serde_json::Value>, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let _ = fs::create_dir_all(&dir);
+    let contoh = dir.join("config.example.json");
+    if !contoh.exists() {
+        let _ = fs::write(&contoh, "{\n  \"base_url\": \"https://pabrik.diremotin.com\",\n  \"cf_access_client_id\": \"isi-client-id-service-token.access\",\n  \"cf_access_client_secret\": \"isi-secret-service-token\",\n  \"agent_token\": \"isi-token-agent-dari-server\"\n}\n");
+    }
+    let mut cfg = serde_json::Map::new();
+    let p = dir.join("config.json");
+    if p.exists() {
+        let raw = fs::read_to_string(&p).map_err(|e| e.to_string())?;
+        if let serde_json::Value::Object(m) = serde_json::from_str::<serde_json::Value>(&raw).map_err(|e| e.to_string())? {
+            cfg = m;
+        }
+    }
+    for (env_key, key) in [
+        ("PABRIK_BASE_URL", "base_url"),
+        ("CF_ACCESS_CLIENT_ID", "cf_access_client_id"),
+        ("CF_ACCESS_CLIENT_SECRET", "cf_access_client_secret"),
+        ("PABRIK_AGENT_TOKEN", "agent_token"),
+    ] {
+        if let Ok(v) = std::env::var(env_key) {
+            if !v.is_empty() {
+                cfg.insert(key.to_string(), serde_json::Value::String(v));
+            }
+        }
+    }
+    if cfg.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(serde_json::Value::Object(cfg)))
+    }
+}
+
 #[tauri::command]
 fn open_proof(app: AppHandle, path: String) -> Result<(), String> {
     open::that(&path).map_err(|e| e.to_string())
@@ -48,7 +86,7 @@ fn open_proof(app: AppHandle, path: String) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
-        .invoke_handler(tauri::generate_handler![get_board, save_board, open_proof])
+        .invoke_handler(tauri::generate_handler![get_board, save_board, open_proof, get_config])
         .setup(|app| {
             let handle = app.handle().clone();
             seed_board(&handle);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import logoWhite from "./assets/logo-diremotin-white.svg";
+import { PabrikConfig, ApprovalItem, configAktif, fetchBoard, fetchApprovals, answerApproval, baseUrl } from "./sync";
 
 // Tipe data mengikuti board-data.json Jarvis
 type Card = {
@@ -44,12 +45,45 @@ export default function App() {
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<"board" | "approvals">("approvals");
   const [saveMsg, setSaveMsg] = useState("");
+  const [mode, setMode] = useState<"lokal" | "sinkron">("lokal");
+  const [modeNote, setModeNote] = useState("mode lokal (file board-data.json)");
+  const [cfg, setCfg] = useState<PabrikConfig | null>(null);
+  const [apiApprovals, setApiApprovals] = useState<ApprovalItem[]>([]);
 
   async function load() {
+    // Coba sinkron ke web app dulu bila config ada; gagal -> fallback lokal.
+    try {
+      const c = await invoke<PabrikConfig | null>("get_config");
+      if (configAktif(c)) {
+        const [b, items] = await Promise.all([fetchBoard<Board>(c), fetchApprovals(c)]);
+        setCfg(c);
+        setBoard({ ...b, title: b.title ?? "Pabrik Diremotin", goal: b.goal ?? "Board + approval mailbox tim AI. Needs you hanya keputusan Fikham." });
+        setApiApprovals(items);
+        setMode("sinkron");
+        setModeNote(`sinkron ke ${baseUrl(c)}`);
+        setErr("");
+        return;
+      }
+      setModeNote("mode lokal — isi config.json di folder data app untuk sinkron ke pabrik.diremotin.com");
+    } catch (e) {
+      setModeNote(`mode lokal — sinkron gagal: ${String(e).slice(0, 120)}`);
+    }
     try {
       const b = await invoke<Board>("get_board");
       setBoard(b);
+      setMode("lokal");
       setErr("");
+    } catch (e) {
+      setErr(String(e));
+    }
+  }
+
+  async function jawabApi(id: string, keputusan: "acc" | "tolak") {
+    if (!cfg) return;
+    try {
+      await answerApproval(cfg, id, keputusan);
+      setSaveMsg(`approval ${keputusan} tercatat di server`);
+      await load();
     } catch (e) {
       setErr(String(e));
     }
@@ -97,13 +131,13 @@ export default function App() {
         <h1>{board.title}</h1>
         <p>{board.goal}</p>
         <p className="updated">
-          Diperbarui {board.updated ?? "—"} · Moon RF1 {saveMsg && `· ✅ ${saveMsg}`}
+          Diperbarui {board.updated ?? "—"} · {mode === "sinkron" ? "🌐" : "💾"} {modeNote} {saveMsg && `· ✅ ${saveMsg}`}
         </p>
       </header>
 
       <div className="tabs">
         <button className={tab === "approvals" ? "active" : ""} onClick={() => setTab("approvals")}>
-          🔔 Approval Hub ({pending.length})
+          🔔 Approval Hub ({mode === "sinkron" ? apiApprovals.filter((i) => i.status === "menunggu").length : pending.length})
         </button>
         <button className={tab === "board" ? "active" : ""} onClick={() => setTab("board")}>
           📋 Board
@@ -133,8 +167,24 @@ export default function App() {
             satu halaman terpusat, nggak perlu buka chat masing-masing. Kartu di kolom “Needs you”
             otomatis muncul di sini.
           </p>
-          {approvals.length === 0 && <p style={{ padding: "8px 4px" }}>✅ Nggak ada yang nunggu ACC. Santai 🧋</p>}
-          {approvals.map((a) => (
+          {mode === "sinkron" && apiApprovals.filter((i) => i.status === "menunggu").length === 0 && <p style={{ padding: "8px 4px" }}>✅ Nggak ada yang nunggu ACC di server. Santai 🧋</p>}
+          {mode === "sinkron" && apiApprovals.filter((i) => i.status === "menunggu").map((i) => (
+            <div key={i.id} className="appr pending">
+              <h3>{i.title}</h3>
+              <div className="meta">Dari: {i.agent} · {i.kind} · <span className="badge">MENUNGGU ACC</span></div>
+              <p className="detail">{i.detail}</p>
+              {i.kind === "keputusan" ? (
+                <div>
+                  <button onClick={() => jawabApi(i.id, "acc")}>✅ ACC</button>
+                  <button className="no" onClick={() => jawabApi(i.id, "tolak")}>❌ Tolak</button>
+                </div>
+              ) : (
+                <p className="detail">Halaman ini cuma menunjuk — buka chat {i.agent} untuk klik kartu izinnya.</p>
+              )}
+            </div>
+          ))}
+          {mode === "lokal" && approvals.length === 0 && <p style={{ padding: "8px 4px" }}>✅ Nggak ada yang nunggu ACC. Santai 🧋</p>}
+          {mode === "lokal" && approvals.map((a) => (
             <div key={`${a.col}-${a.idx}-${a.card.title}`} className={`appr ${a.card.approval}`}>
               <h3>{a.card.title}</h3>
               <div className="meta">
