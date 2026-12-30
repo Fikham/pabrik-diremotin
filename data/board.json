@@ -80,16 +80,6 @@
   {
    "cards": [
     {
-     "detail": "Pilih Jarvis tetap hub, atau mirror repo private khusus diremotin/ saja.",
-     "owner": "Fikham",
-     "title": "Jalur akses Ultron ke Brain"
-    },
-    {
-     "detail": "Key sekarang punya Moon, jatah 50/hari dibagi. Buat key baru lalu sambungkan.",
-     "owner": "Fikham",
-     "title": "Key OpenRouter khusus Jarvis"
-    },
-    {
      "detail": "Install APK tap kalender, pencet tanggal hari ini, screenshot hasilnya.",
      "owner": "Fikham",
      "title": "Uji HP APK Telering"
@@ -101,6 +91,12 @@
   },
   {
    "cards": [
+    {
+     "title": "Keputusan Brain Ultron: Jarvis tetap hub",
+     "owner": "Fikham",
+     "detail": "ACC di pabrik.diremotin.com 30 Des, Jarvis PIC/hub zona diremotin Brain, Ultron lewat Jarvis.",
+     "status": "merged"
+    },
     {
      "title": "Pabrik Diremotin v0.1 QC Wanda APPROVE",
      "owner": "Jarvis + Moon + Wanda",
@@ -195,5 +191,5 @@
   "Uang dan publikasi butuh ACC Fikham"
  ],
  "title": "Board Pabrik Diremotin",
- "updated": "2026-12-30 11:58 WIB"
+ "updated": "2026-12-30 12:21 WIB"
 }
