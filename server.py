@@ -27,6 +27,25 @@ def save(name, obj):
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(DATA / name)
 
+def discussion(room=None):
+    d = load("discussion.json")
+    msgs = [m for m in d["messages"] if not room or m["room"] == room]
+    return {"rooms": d["rooms"], "messages": msgs}
+
+def discussion_post(room, agent, text):
+    room = (room or "umum").strip().lower()
+    if not room or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in room):
+        raise ValueError("room harus slug huruf kecil, angka, strip")
+    if not (text or "").strip(): raise ValueError("text kosong")
+    d = load("discussion.json")
+    if not any(r["id"] == room for r in d["rooms"]):
+        d["rooms"].append({"id": room, "title": room})
+    ts = int(time.time())
+    msg = {"id": f"msg-{ts}-{len(d['messages'])}", "room": room,
+           "agent": agent, "text": text.strip(), "ts": ts}
+    d["messages"].append(msg); save("discussion.json", d)
+    return msg
+
 MCP_TOOLS = [
  {"name": "board_list", "description": "Baca board pabrik semua kolom dan kartu",
   "inputSchema": {"type": "object", "properties": {}}},
@@ -46,6 +65,13 @@ MCP_TOOLS = [
  {"name": "heartbeat_report", "description": "Lapor heartbeat stay-awake agent",
   "inputSchema": {"type": "object", "required": ["agent"],
    "properties": {"agent": {"type": "string"}}}},
+ {"name": "discussion_list", "description": "Baca ruang diskusi per proyek, opsional filter room",
+  "inputSchema": {"type": "object",
+   "properties": {"room": {"type": "string"}}}},
+ {"name": "discussion_post", "description": "Kirim pesan ke ruang diskusi proyek, room baru otomatis dibuat",
+  "inputSchema": {"type": "object", "required": ["room", "text"],
+   "properties": {"room": {"type": "string"}, "text": {"type": "string"},
+                  "agent": {"type": "string"}}}},
 ]
 
 def mcp_call(name, args, agent):
@@ -78,6 +104,9 @@ def mcp_call(name, args, agent):
             items["items"].insert(0, item); save("approval.json", items)
         return {"ok": True, "item": item,
                 "notify": f"\u26a0\ufe0f Approval needs \u2014 {item['agent']}: {item['title']} ({item['kind']}). {item['chat_hint']}"}
+    if name == "discussion_list": return discussion(args.get("room"))
+    if name == "discussion_post":
+        return {"ok": True, "message": discussion_post(args["room"], agent, args["text"])}
     raise ValueError(f"tool tidak dikenal: {name}")
 
 
@@ -101,6 +130,12 @@ button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(
 <header><img class="logo" src="/logo-diremotin-white.svg" alt="DIREMOTIN — SOLUSI CERDAS • KERJA TERARAH"><h1>Pabrik Diremotin</h1><p>Board + approval mailbox tim AI. Needs you hanya keputusan Fikham.</p></header>
 <main>
 <section class="needs"><h2>⚠️ Approval Mailbox</h2><div id="approval">Memuat…</div></section>
+<section><h2>💬 Ruang Diskusi</h2>
+<label>Room <select id="room" onchange="muatDiskusi()"></select></label>
+<div id="diskusi">Memuat…</div>
+<form onsubmit="return kirimDiskusi(event)" style="display:flex;gap:8px;margin-top:10px">
+<input id="pesan" placeholder="Tulis pesan sebagai Fikham…" style="flex:1;font:inherit;padding:8px;border:2px solid var(--navy)" required>
+<button type="submit">Kirim</button></form></section>
 <section><h2>Board</h2><div class="cols" id="board">Memuat…</div></section>
 </main>
 <script>
@@ -124,7 +159,24 @@ async function muat(){
     c.cards.map(k=>`<div class="card"><b>${k.title}</b><br><small>${k.owner||''} — ${k.detail||''}</small></div>`).join('')+'</div>'
   ).join('');
 }
-muat();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function muatDiskusi(){
+  const sel=document.getElementById('room');
+  const d=await (await fetch('/api/discussion'+(sel.value?'?room='+encodeURIComponent(sel.value):''))).json();
+  if(!sel.options.length) sel.innerHTML=d.rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');
+  document.getElementById('diskusi').innerHTML=d.messages.map(m=>
+    `<div class="card"><span class="badge">${esc(m.agent)}</span> <small>${new Date(m.ts*1000).toLocaleString('id-ID')}</small><br>${esc(m.text)}</div>`
+  ).join('')||'Belum ada pesan di room ini.';
+}
+async function kirimDiskusi(e){
+  e.preventDefault();
+  const inp=document.getElementById('pesan');
+  const r=await fetch('/api/discussion',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'web-'+Date.now()},
+    body:JSON.stringify({room:document.getElementById('room').value,text:inp.value})});
+  if(r.ok){inp.value='';muatDiskusi();}else alert('Ditolak: '+(await r.text()));
+  return false;
+}
+muat(); muatDiskusi();
 </script></body></html>"""
 
 class Handler(BaseHTTPRequestHandler):
@@ -163,6 +215,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "image/svg+xml")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
+        elif self.path.startswith("/api/discussion"):
+            from urllib.parse import urlparse, parse_qs
+            room = parse_qs(urlparse(self.path).query).get("room", [None])[0]
+            self.send_json(200, discussion(room))
         elif self.path == "/api/board": self.send_json(200, load("board.json"))
         elif self.path == "/api/approval": self.send_json(200, load("approval.json"))
         elif self.path == "/api/agents": self.send_json(200, load("agents.json"))
@@ -257,6 +313,12 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 col["cards"].insert(0, card); save("board.json", board)
                 result = {"ok": True, "card": card}
+        elif self.path == "/api/discussion":
+            try:
+                msg = discussion_post(data.get("room", "umum"), agent, data.get("text", ""))
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
+            result = {"ok": True, "message": msg}
         elif self.path == "/api/heartbeat":
             result = {"ok": True, "agent": data.get("agent", agent), "ts": int(time.time())}
         else:

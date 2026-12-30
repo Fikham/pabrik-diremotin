@@ -12,3 +12,4 @@
 - 2026-12-30: patch otomatis mailbox tools/approval_notify.py, tes dummy idempotency + tolak bersih, aturan AGENTS Jarvis.
 - 2026-12-30: template sesi dev tools/new_project.py dari templates/ BRIEF/LOG/handler, tes dummy /tmp commit 1eef8f1 placeholder bersih folder ada ditolak, dummy dihapus.
 - 2026-12-30: MCP over HTTP POST /mcp di server.py, Bearer wajib, 6 tools sama stdio, tes lokal PASS tanpa token 401. Belum deploy.
+- 2026-12-30: ruang diskusi per proyek data/discussion.json room umum+pabrik-diremotin, API GET/POST /api/discussion auth+idempotency, MCP discussion_list/discussion_post total 8 tools HTTP+stdio, UI web di bawah approval. Tes lokal salinan: tanpa token 401, token dummy masuk idempotency tidak dobel, GET terbaca, MCP 8 tools discussion_post room baru jalan. Belum deploy.

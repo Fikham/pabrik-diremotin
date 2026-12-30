@@ -2,7 +2,8 @@
 """MCP server Pabrik Diremotin (stdio, JSON-RPC).
 
 Agent baru cukup pasang MCP ini: board_list, card_add, approval_list,
-approval_create, agents_list, heartbeat_report. Data sama dengan
+approval_create, agents_list, heartbeat_report,
+ discussion_list, discussion_post. Data sama dengan
 server.py (data/*.json). Token agent lewat env PABRIK_AGENT_TOKEN
 di sisi agent, tidak pernah di repo.
 """
@@ -36,6 +37,13 @@ TOOLS = [
  {"name": "heartbeat_report", "description": "Lapor heartbeat stay-awake agent",
   "inputSchema": {"type": "object", "required": ["agent"],
    "properties": {"agent": {"type": "string"}}}},
+ {"name": "discussion_list", "description": "Baca ruang diskusi per proyek, opsional filter room",
+  "inputSchema": {"type": "object",
+   "properties": {"room": {"type": "string"}}}},
+ {"name": "discussion_post", "description": "Kirim pesan ke ruang diskusi proyek, room baru otomatis dibuat",
+  "inputSchema": {"type": "object", "required": ["room", "text"],
+   "properties": {"room": {"type": "string"}, "text": {"type": "string"},
+                  "agent": {"type": "string"}}}},
 ]
 
 def call(name, args):
@@ -62,6 +70,23 @@ def call(name, args):
                 "status": "menunggu"}
         items["items"].insert(0, item); save("approval.json", items)
         return {"ok": True, "item": item}
+    if name == "discussion_list":
+        d = load("discussion.json"); room = args.get("room")
+        return {"rooms": d["rooms"],
+                "messages": [m for m in d["messages"] if not room or m["room"] == room]}
+    if name == "discussion_post":
+        room = (args["room"] or "umum").strip().lower()
+        if not room or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in room):
+            raise ValueError("room harus slug huruf kecil, angka, strip")
+        if not (args.get("text") or "").strip(): raise ValueError("text kosong")
+        d = load("discussion.json")
+        if not any(r["id"] == room for r in d["rooms"]):
+            d["rooms"].append({"id": room, "title": room})
+        ts = int(time.time())
+        msg = {"id": f"msg-{ts}-{len(d['messages'])}", "room": room,
+               "agent": args.get("agent", "agent"), "text": args["text"].strip(), "ts": ts}
+        d["messages"].append(msg); save("discussion.json", d)
+        return {"ok": True, "message": msg}
     raise ValueError(f"tool tidak dikenal: {name}")
 
 def main():
