@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tes lokal pabrik: API, approval, kartu-izin ditolak, MCP tools/list."""
-import json, subprocess, sys, time, urllib.request, urllib.error
+import base64, json, subprocess, sys, time, urllib.request, urllib.error
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 proc = subprocess.Popen([sys.executable, str(ROOT/"server.py"), "18199"],
@@ -30,6 +30,23 @@ try:
         "title":"Tes kartu","kind":"kartu-izin"})
     code, rej = req("/api/approval/answer", {"id":"apr-tes-kartu","keputusan":"acc"})
     assert code == 400, rej
+    # voice note: POST audio data URL, tampil di diskusi, file bisa diambil
+    audio = "data:audio/webm;base64," + base64.b64encode(b"\x1aE\xdf\xa3tes-voice-note").decode()
+    code, vn = req("/api/discussion", {"room":"umum","text":"tes voice note","audio":audio})
+    assert code == 200 and vn["message"]["audio"].endswith(".webm"), vn
+    with urllib.request.urlopen("http://127.0.0.1:18199"+vn["message"]["audio"], timeout=5) as resp:
+        assert resp.headers.get_content_type() == "audio/webm", resp.headers
+        assert b"tes-voice-note" in resp.read()
+    code, bad = req("/api/discussion", {"room":"umum","text":"","audio":"data:text/plain;base64,aGk="})
+    assert code == 400, bad
+    with urllib.request.urlopen("http://127.0.0.1:18199/", timeout=5) as resp:
+        page = resp.read().decode()
+    assert 'id="mic"' in page and "MediaRecorder" in page and "draftAudio" in page
+    # bersihkan pesan + file voice note tes
+    p = ROOT/"data"/"discussion.json"; d = json.loads(p.read_text())
+    d["messages"] = [m for m in d["messages"] if m["id"] != vn["message"]["id"]]
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1))
+    (ROOT/"data"/"uploads"/Path(vn["message"]["audio"]).name).unlink(missing_ok=True)
     # bersihkan item tes dari data
     p = ROOT/"data"/"approval.json"; d = json.loads(p.read_text())
     d["items"] = [i for i in d["items"] if not i["id"].startswith("apr-tes")]
@@ -41,4 +58,4 @@ out = subprocess.run([sys.executable, str(ROOT/"mcp_server.py")],
     capture_output=True, text=True, timeout=10)
 tools = json.loads(out.stdout)["result"]["tools"]
 assert {t["name"] for t in tools} >= {"board_list","approval_create","heartbeat_report"}, tools
-print("PASS pabrik v0.1: health, board, approval acc, kartu-izin 400, MCP tools", len(tools))
+print("PASS pabrik v0.1: health, board, approval acc, kartu-izin 400, voice note, MCP tools", len(tools))

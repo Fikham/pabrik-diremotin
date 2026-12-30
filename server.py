@@ -32,11 +32,11 @@ def discussion(room=None):
     msgs = [m for m in d["messages"] if not room or m["room"] == room]
     return {"rooms": d["rooms"], "messages": msgs}
 
-def discussion_post(room, agent, text, image=None):
+def discussion_post(room, agent, text, image=None, audio=None):
     room = (room or "umum").strip().lower()
     if not room or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in room):
         raise ValueError("room harus slug huruf kecil, angka, strip")
-    if not (text or "").strip() and not image: raise ValueError("text kosong")
+    if not (text or "").strip() and not image and not audio: raise ValueError("text kosong")
     d = load("discussion.json")
     if not any(r["id"] == room for r in d["rooms"]):
         d["rooms"].append({"id": room, "title": room})
@@ -51,6 +51,20 @@ def discussion_post(room, agent, text, image=None):
         name = f"{msg['id']}.{ext}"
         (up / name).write_bytes(base64.b64decode(b64))
         msg["image"] = f"/uploads/{name}"
+    if audio:
+        head, _, b64 = audio.partition(",")
+        ext = ("webm" if "audio/webm" in head else "ogg" if "audio/ogg" in head
+               else "mp3" if "audio/mpeg" in head or "audio/mp3" in head
+               else "m4a" if "audio/mp4" in head or "audio/x-m4a" in head or "audio/m4a" in head
+               else None)
+        if not ext or not b64 or len(b64) > 12000000:
+            raise ValueError("audio tidak didukung atau terlalu besar (maks ~9 MB)")
+        try: raw = base64.b64decode(b64, validate=True)
+        except Exception: raise ValueError("audio base64 tidak valid")
+        up = DATA / "uploads"; up.mkdir(exist_ok=True)
+        name = f"{msg['id']}-audio.{ext}"
+        (up / name).write_bytes(raw)
+        msg["audio"] = f"/uploads/{name}"
     d["messages"].append(msg); save("discussion.json", d)
     return msg
 
@@ -143,7 +157,8 @@ button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(
 <div id="diskusi" style="max-height:420px;overflow-y:auto;padding-right:4px">Memuat…</div>
 <div id="draft" style="display:none;margin-top:10px"></div>
 <form onsubmit="return kirimDiskusi(event)" style="display:flex;gap:8px;margin-top:10px">
-<input id="pesan" placeholder="Tulis pesan sebagai Fikham…" style="flex:1;font:inherit;padding:8px;border:2px solid var(--navy)" required>
+<input id="pesan" placeholder="Tulis pesan sebagai Fikham…" style="flex:1;font:inherit;padding:8px;border:2px solid var(--navy)">
+<button type="button" id="mic" title="Tahan untuk voice note, lepas untuk selesai" style="touch-action:none;user-select:none;-webkit-user-select:none">🎤 Tahan</button>
 <button type="submit">Kirim</button></form></section>
 <section><h2>Board</h2><div class="cols" id="board">Memuat…</div></section>
 </main>
@@ -177,20 +192,58 @@ async function muatDiskusi(){
   const dekatBawah=box.dataset.pertama!=='1'||box.scrollHeight-box.scrollTop-box.clientHeight<80;
   const posisi=box.scrollTop;
   box.innerHTML=d.messages.map(m=>
-    `<div class="card"><span class="badge">${esc(m.agent)}</span> <small>${new Date(m.ts*1000).toLocaleString('id-ID')}</small><br>${esc(m.text)}${m.image?`<br><img src="${esc(m.image)}" style="max-width:100%;border:2px solid var(--navy);margin-top:6px">`:''}</div>`
+    `<div class="card"><span class="badge">${esc(m.agent)}</span> <small>${new Date(m.ts*1000).toLocaleString('id-ID')}</small><br>${esc(m.text)}${m.image?`<br><img src="${esc(m.image)}" style="max-width:100%;border:2px solid var(--navy);margin-top:6px">`:''}${m.audio?`<br><audio controls preload="metadata" src="${esc(m.audio)}" style="width:100%;margin-top:6px"></audio>`:''}</div>`
   ).join('')||'Belum ada pesan di room ini.';
   box.scrollTop=dekatBawah?box.scrollHeight:posisi;box.dataset.pertama='1';
 }
 async function kirimDiskusi(e){
   e.preventDefault();
   const inp=document.getElementById('pesan');
+  if(!inp.value.trim()&&!draftImage&&!draftAudio){inp.focus();return false;}
   const r=await fetch('/api/discussion',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'web-'+Date.now()},
-    body:JSON.stringify({room:document.getElementById('room').value,text:inp.value,image:draftImage})});
-  if(r.ok){inp.value='';draftImage=null;document.getElementById('draft').style.display='none';muatDiskusi();}else alert('Ditolak: '+(await r.text()));
+    body:JSON.stringify({room:document.getElementById('room').value,text:inp.value,image:draftImage,audio:draftAudio})});
+  if(r.ok){inp.value='';draftImage=null;draftAudio=null;renderDraft();muatDiskusi();}else alert('Ditolak: '+(await r.text()));
   return false;
 }
-let draftImage=null;
-document.addEventListener('paste',e=>{const item=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(!item)return;const r=new FileReader();r.onload=()=>{draftImage=r.result;const d=document.getElementById('draft');d.style.display='block';d.innerHTML=`<img src="${draftImage}" style="max-width:220px;border:2px solid var(--navy)"> <button type="button" onclick="draftImage=null;document.getElementById('draft').style.display='none'">Batal gambar</button>`;document.getElementById('pesan').focus();};r.readAsDataURL(item.getAsFile());});
+let draftImage=null, draftAudio=null;
+function renderDraft(){
+  const d=document.getElementById('draft');
+  if(!draftImage&&!draftAudio){d.style.display='none';d.innerHTML='';return;}
+  d.style.display='block';
+  d.innerHTML=(draftImage?`<img src="${draftImage}" style="max-width:220px;border:2px solid var(--navy)"> <button type="button" onclick="draftImage=null;renderDraft()">Batal gambar</button> `:'')
+    +(draftAudio?`<audio controls src="${draftAudio}" style="vertical-align:middle;max-width:100%"></audio> <button type="button" onclick="draftAudio=null;renderDraft()">Batal voice note</button>`:'');
+}
+let recorder=null, recChunks=[], recStream=null;
+async function mulaiRekam(e){
+  e.preventDefault();
+  if(recorder) return;
+  try{ recStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(err){ alert('Mic tidak bisa diakses: '+err.message); return; }
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4']
+    .find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+  recorder=new MediaRecorder(recStream, mime?{mimeType:mime}:undefined);
+  recChunks=[];
+  recorder.ondataavailable=ev=>{if(ev.data.size)recChunks.push(ev.data);};
+  recorder.onstop=()=>{
+    const blob=new Blob(recChunks,{type:recorder.mimeType||'audio/webm'});
+    recStream.getTracks().forEach(t=>t.stop()); recStream=null; recorder=null;
+    const btn=document.getElementById('mic'); btn.textContent='🎤 Tahan'; btn.style.background='';
+    if(!blob.size) return;
+    const r=new FileReader();
+    r.onload=()=>{draftAudio=r.result;renderDraft();document.getElementById('pesan').focus();};
+    r.readAsDataURL(blob);
+  };
+  recorder.start();
+  const btn=document.getElementById('mic'); btn.textContent='● Merekam… lepas'; btn.style.background='var(--oranye)';
+}
+function berhentiRekam(e){ if(e)e.preventDefault(); if(recorder&&recorder.state==='recording')recorder.stop(); }
+const micBtn=document.getElementById('mic');
+micBtn.addEventListener('pointerdown',mulaiRekam);
+micBtn.addEventListener('pointerup',berhentiRekam);
+micBtn.addEventListener('pointerleave',berhentiRekam);
+micBtn.addEventListener('pointercancel',berhentiRekam);
+micBtn.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('paste',e=>{const item=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(!item)return;const r=new FileReader();r.onload=()=>{draftImage=r.result;renderDraft();document.getElementById('pesan').focus();};r.readAsDataURL(item.getAsFile());});
 muat(); muatDiskusi(); setInterval(()=>{muat();muatDiskusi();},10000);
 </script></body></html>"""
 
@@ -236,7 +289,9 @@ class Handler(BaseHTTPRequestHandler):
             if not f.exists(): return self.send_json(404, {"error": "tidak ditemukan"})
             body = f.read_bytes()
             self.send_response(200)
-            self.send_header("Content-Type", "image/png" if name.endswith(".png") else "image/jpeg" if name.endswith(".jpg") else "image/webp")
+            ct = {".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",
+                  ".webm":"audio/webm",".ogg":"audio/ogg",".mp3":"audio/mpeg",".m4a":"audio/mp4"}
+            self.send_header("Content-Type", ct.get(Path(name).suffix, "application/octet-stream"))
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
         elif self.path.startswith("/api/discussion"):
@@ -339,7 +394,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = {"ok": True, "card": card}
         elif self.path == "/api/discussion":
             try:
-                msg = discussion_post(data.get("room", "umum"), agent, data.get("text", ""), data.get("image"))
+                msg = discussion_post(data.get("room", "umum"), agent, data.get("text", ""), data.get("image"), data.get("audio"))
             except ValueError as e:
                 return self.send_json(400, {"error": str(e)})
             result = {"ok": True, "message": msg}
