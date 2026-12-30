@@ -1,0 +1,187 @@
+{
+  "columns": [
+    {
+      "cards": [
+        {
+          "detail": "Saring invoice berkode dan backup sebelum push, satu proyek satu repo private.",
+          "owner": "Jarvis",
+          "title": "Repo situs diremotin.com"
+        },
+        {
+          "detail": "Backup keluar ham, sekalian menjawab usul Moon sinkron Tree/wb4.",
+          "owner": "Jarvis",
+          "title": "Repo Brain vault remote private"
+        },
+        {
+          "detail": "Peta semua yang bisa dilakukan user, bukti Prove sebelum lapor selesai.",
+          "owner": "Jarvis + Wanda",
+          "title": "Verification skill diremotin.com"
+        },
+        {
+          "detail": "Brief QC Wanda siap, jangan kirim/bangun sebelum keputusan baru.",
+          "owner": "Ditahan Fikham",
+          "title": "Cek PC cekpc.my.id"
+        },
+        {
+          "detail": "Menunggu key OpenRouter khusus Jarvis dari Fikham.",
+          "owner": "Jarvis",
+          "title": "Fallback gateway OpenRouter"
+        }
+      ],
+      "id": "planned",
+      "label": "Planned",
+      "note": "antre, belum disentuh"
+    },
+    {
+      "cards": [
+        {
+          "detail": "Deadline malam 28 Des terlewat, belum tayang IG/FB/Threads, blocker belum dijawab, reel kepotong belum diarsip.",
+          "owner": "Ultron",
+          "title": "Repost Reels v2 simetris"
+        },
+        {
+          "detail": "Terjadwal sekitar 09.28 WIB, IG cross-post FB + Threads, teks final QC Wanda.",
+          "owner": "Ultron",
+          "title": "Caption penutup promo 30-31 Des"
+        },
+        {
+          "detail": "Tiga PNG CONTOH + jawaban badge/WIB/QR belum balik, tanpa ETA/blocker.",
+          "owner": "Museang",
+          "title": "Paket struk Kasir buat QC"
+        },
+        {
+          "detail": "Backup ingatan proyek freelance, hasil belum dilaporkan.",
+          "owner": "Min C",
+          "title": "Baca warisan Min C Original"
+        }
+      ],
+      "id": "building",
+      "label": "Building",
+      "note": "satu kartu, satu pemilik"
+    },
+    {
+      "cards": [
+        {
+          "detail": "APK baru terkirim, branch repo 6d425bb, menunggu uji HP dan review Moon sebelum merge.",
+          "owner": "Fikham + Moon",
+          "title": "APK Telering tap kalender"
+        },
+        {
+          "detail": "Loop pertama resep Poteto, buktikan board terbaca dan datanya hidup dari file.",
+          "owner": "Jarvis",
+          "title": "Board pabrik ini"
+        }
+      ],
+      "id": "proving",
+      "label": "Proving",
+      "note": "dibuktikan pihak lain"
+    },
+    {
+      "cards": [
+        {
+          "detail": "Posting pertama 30 Des sekitar 09.28 WIB, Ultron menahan YouTube @diremotinid.",
+          "owner": "Fikham",
+          "title": "YouTube caption penutup ikut atau cabut",
+          "approval": "pending",
+          "requested_by": "Fikham"
+        },
+        {
+          "detail": "Pilih Jarvis tetap hub, atau mirror repo private khusus diremotin/ saja.",
+          "owner": "Fikham",
+          "title": "Jalur akses Ultron ke Brain",
+          "approval": "pending",
+          "requested_by": "Fikham"
+        },
+        {
+          "detail": "Key sekarang punya Moon, jatah 50/hari dibagi. Buat key baru lalu sambungkan.",
+          "owner": "Fikham",
+          "title": "Key OpenRouter khusus Jarvis",
+          "approval": "pending",
+          "requested_by": "Fikham"
+        },
+        {
+          "detail": "Install APK tap kalender, pencet tanggal hari ini, screenshot hasilnya.",
+          "owner": "Fikham",
+          "title": "Uji HP APK Telering",
+          "approval": "pending",
+          "requested_by": "Fikham"
+        }
+      ],
+      "id": "needs-you",
+      "label": "Needs you",
+      "note": "cuma yang butuh Fikham"
+    },
+    {
+      "cards": [
+        {
+          "detail": "brain.diremotin.com, Cloudflare Access Hanya Tasuke, zona PIC, Kuma dua sisi Up.",
+          "owner": "Jarvis + Moon",
+          "title": "Brain Diremotin live terkunci"
+        },
+        {
+          "detail": "diremotin-video, lightvela-cepat, markv private, ls-remote cocok commit lokal.",
+          "owner": "Jarvis",
+          "title": "Repo batch 1 terpush"
+        },
+        {
+          "detail": "11 skill scan aman, tes board gagal tool-calling Nemotron, bedah ditahan Fikham.",
+          "owner": "Jarvis",
+          "title": "Founder Skill terpasang"
+        },
+        {
+          "detail": "Sekitar 2,7 GB kegedean, gateway kecil NVIDIA tetap jalur Claude Code.",
+          "owner": "Fikham",
+          "title": "OmniRoute dibatalkan"
+        }
+      ],
+      "id": "merged",
+      "label": "Merged",
+      "note": "selesai dengan bukti"
+    }
+  ],
+  "crew": [
+    {
+      "name": "Fikham",
+      "role": "Owner, memilih dan ACC"
+    },
+    {
+      "name": "Museang",
+      "role": "CEO Diremotin"
+    },
+    {
+      "name": "Jarvis",
+      "role": "Lead/hub, memotong dan mendelegasikan"
+    },
+    {
+      "name": "Ultron",
+      "role": "Digital Marketing"
+    },
+    {
+      "name": "Wanda",
+      "role": "Prove/QC, penjaga kualitas"
+    },
+    {
+      "name": "Moon RF1",
+      "role": "Infra dan Brain zona private"
+    },
+    {
+      "name": "Min C",
+      "role": "Backup warisan Min C Original"
+    }
+  ],
+  "goal": "Setiap pekerjaan tim kelihatan statusnya, bukti dulu baru selesai, kolom Needs you cuma berisi yang butuh keputusan Fikham.",
+  "memory": [
+    "Assumption kills, verification first",
+    "Kesalahan dua kali jadi ban/check",
+    "Tidak ada bukti, tidak selesai",
+    "Uang dan publikasi butuh ACC Fikham"
+  ],
+  "title": "Board Pabrik Diremotin",
+  "updated": "2026-12-30 05:22 WIB",
+  "rules": [
+    "Assumption kills, verification first",
+    "Kesalahan dua kali jadi ban/check",
+    "Tidak ada bukti, tidak dianggap selesai (no proof no merge)",
+    "Tidak ada merge, kirim, hapus, atau spend tanpa ACC Fikham"
+  ]
+}

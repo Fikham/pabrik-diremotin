@@ -55,3 +55,12 @@ Tools: `board_list`, `card_add`, `approval_list`, `approval_create`,
   API/halaman hanya menunjuk.
 - Deploy publik wajib Cloudflare Access hanya email Fikham,
   agent lewat service token. ACC Fikham sebelum deploy.
+
+## Desktop Rust+Tauri (Moon RF1, dipoles Jarvis)
+
+Source app desktop Moon di `desktop/` (Tauri + React, board +
+Approval Hub), tema neo-brutalist lavender-navy-oranye Archivo
+sekeluarga diremotin.com, header brand DIREMOTIN + tagline.
+Bukti visual Moon: `docs/proof-moon-factory-tauri.png`.
+Build desktop menyusul di mesin ber-Rust; server web + API + MCP
+di root repo adalah jalur utama pabrik.

@@ -1,0 +1,40 @@
+:root{--ink:#0e1a35;--bg:#e9e4f5;--orange:#ff7a1a;--lav:#f4f1fb;--green:#0e8a4d;--red:#c92a2a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Archivo,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:20px;border-bottom:4px solid var(--orange)}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85}
+.updated{font-size:13px;margin-top:8px!important;color:#ffb37a}
+.tabs{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+.tabs button{border:2px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.tabs button.active{background:var(--ink);color:#fff}
+.crewbar{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 0}
+.crew{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 10px;font-size:13px}
+.rules{margin:14px 20px 0;background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 16px}
+.rules h2{margin:0 0 6px;font-size:16px} .rules ul{margin:0;padding-left:18px;font-size:14px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:16px 20px 24px;align-items:start}
+.col{background:var(--lav);border:2px solid var(--ink);padding:12px;min-width:0}
+.col h2{margin:0;font-size:18px} .col h2 small{color:var(--orange)}
+.note{margin:2px 0 12px;font-size:12px;opacity:.7}
+.card{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:15px} .owner{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--orange)}
+.card p:last-child{margin:0;font-size:13px;line-height:1.45}
+.col.needs-you{background:#ffe3cc;border-color:var(--orange);box-shadow:5px 5px 0 var(--orange)}
+/* Approval hub */
+.approvals{padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px}
+.appr{background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 14px}
+.appr.pending{border-left:8px solid var(--orange)}
+.appr.approved{border-left:8px solid var(--green);opacity:.85}
+.appr.rejected{border-left:8px solid var(--red);opacity:.75}
+.appr h3{margin:0 0 4px;font-size:16px}
+.appr .meta{font-size:12px;color:#666;margin-bottom:6px}
+.appr .detail{font-size:14px;line-height:1.5;margin:0 0 8px}
+.appr button{border:2px solid var(--ink);background:var(--ink);color:#fff;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;margin-right:8px}
+.appr button.no{background:#fff;color:var(--red);border-color:var(--red)}
+.badge{display:inline-block;padding:2px 8px;font-size:11px;font-weight:800;border:2px solid var(--ink)}
+@media(max-width:900px){.board{grid-template-columns:1fr}.col.needs-you{order:-1}}
+
+/* Polish Jarvis: identitas diremotin.com */
+.brand{font-weight:900;letter-spacing:.14em;margin:0 0 8px!important;color:#fff}
+.brand span{color:#ffb37a;font-size:11px;letter-spacing:.08em}
+header{position:sticky;top:0;z-index:5}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
