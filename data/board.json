@@ -71,11 +71,6 @@
      "detail": "APK baru terkirim, branch repo 6d425bb, menunggu uji HP dan review Moon sebelum merge.",
      "owner": "Fikham + Moon",
      "title": "APK Telering tap kalender"
-    },
-    {
-     "detail": "Space live + HTML statis + zip fullstack di dl.myclc.my.id/w/poteto-sw-factory/jarvis/ + handler.md. Moon sudah deploy di lab Tree dan baca handler, lanjut app Rust+Tauri.",
-     "owner": "Jarvis",
-     "title": "Board pabrik ini"
     }
    ],
    "id": "proving",
@@ -106,6 +101,12 @@
   },
   {
    "cards": [
+    {
+     "title": "Pabrik Diremotin v0.1 QC Wanda APPROVE",
+     "owner": "Jarvis + Moon + Wanda",
+     "detail": "Repo pabrik-diremotin: server board+approval, REST API, MCP 6 tools, desktop Tauri Moon logo resmi white, binary 16MB, bundle deb 4,1MB, screenshot QC dummy 6 poin APPROVE Wanda. Deploy pabrik.diremotin.com menunggu DNS+Access Fikham.",
+     "status": "merged"
+    },
     {
      "title": "Stay-awake Museang, tim lengkap",
      "owner": "Museang + Jarvis",
@@ -194,5 +195,5 @@
   "Uang dan publikasi butuh ACC Fikham"
  ],
  "title": "Board Pabrik Diremotin",
- "updated": "2026-12-30 10:45 WIB"
+ "updated": "2026-12-30 11:58 WIB"
 }
