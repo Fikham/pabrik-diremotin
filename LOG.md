@@ -7,3 +7,4 @@
 - 2026-12-30: build Tauri terbukti di VM Jarvis. Rust 1.101.0, webkit2gtk 2.52.6, cargo build --release exit 0 dalam 11m30s, binary moon-factory 16MB SHA-256 44199052..., tes headless Xvfb hidup 12 detik tanpa crash, board-data ter-seed. Bundle .deb/AppImage menyusul.
 - 2026-12-30: bundle .deb jadi 4,1MB SHA ae37e23b..., AppImage gagal linuxdeploy di VM ini. Screenshot QC dummy docs/qc/ HP Needs you oranye di atas, desktop scroll header sticky, approval dummy ACC/Tolak+kartu-izin. Menunggu vonis QC ulang Wanda.
 - 2026-12-30: QC ulang Wanda APPROVE 6 poin dari screenshot dummy. Batas: teks asli panjang belum teruji.
+- 2026-12-30: fix ACC dari HP error: auth tulis terima header Cloudflare Access email tasuke sebagai Fikham; CSS HP satu kolom tombol besar.

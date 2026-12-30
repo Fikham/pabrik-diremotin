@@ -42,7 +42,7 @@ h2{margin:0 0 10px}.needs{border-color:var(--oranye);box-shadow:6px 6px 0 var(--
 .badge.kartu{background:#ddd}.badge.keputusan{background:var(--oranye);color:#fff}
 button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(--lav);padding:6px 14px;cursor:pointer}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-@media(max-width:640px){.needs{order:-1}}
+@media(max-width:640px){.needs{order:-1}.cols{grid-template-columns:1fr}main{padding:10px}button{padding:10px 18px}}
 </style></head><body>
 <header><img class="logo" src="/logo-diremotin-white.svg" alt="DIREMOTIN — SOLUSI CERDAS • KERJA TERARAH"><h1>Pabrik Diremotin</h1><p>Board + approval mailbox tim AI. Needs you hanya keputusan Fikham.</p></header>
 <main>
@@ -88,6 +88,8 @@ class Handler(BaseHTTPRequestHandler):
             for name, t in TOKENS.items():
                 if tok == t: return name
             return None
+        if self.headers.get("Cf-Access-Authenticated-User-Email", "").lower() == "tasukehinto@gmail.com":
+            return "Fikham"
         if not TOKENS and self.client_address[0] in ("127.0.0.1", "::1"):
             return "localhost"
         return None
