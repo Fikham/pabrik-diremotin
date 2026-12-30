@@ -132,7 +132,7 @@ button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(
 <section class="needs"><h2>⚠️ Approval Mailbox</h2><div id="approval">Memuat…</div></section>
 <section><h2>💬 Ruang Diskusi</h2>
 <label>Room <select id="room" onchange="muatDiskusi()"></select></label>
-<div id="diskusi">Memuat…</div>
+<div id="diskusi" style="max-height:420px;overflow-y:auto;padding-right:4px">Memuat…</div>
 <form onsubmit="return kirimDiskusi(event)" style="display:flex;gap:8px;margin-top:10px">
 <input id="pesan" placeholder="Tulis pesan sebagai Fikham…" style="flex:1;font:inherit;padding:8px;border:2px solid var(--navy)" required>
 <button type="submit">Kirim</button></form></section>
@@ -164,9 +164,9 @@ async function muatDiskusi(){
   const sel=document.getElementById('room');
   const d=await (await fetch('/api/discussion'+(sel.value?'?room='+encodeURIComponent(sel.value):''))).json();
   if(!sel.options.length) sel.innerHTML=d.rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');
-  document.getElementById('diskusi').innerHTML=d.messages.map(m=>
+  const box=document.getElementById('diskusi');box.innerHTML=d.messages.map(m=>
     `<div class="card"><span class="badge">${esc(m.agent)}</span> <small>${new Date(m.ts*1000).toLocaleString('id-ID')}</small><br>${esc(m.text)}</div>`
-  ).join('')||'Belum ada pesan di room ini.';
+  ).join('')||'Belum ada pesan di room ini.';box.scrollTop=box.scrollHeight;
 }
 async function kirimDiskusi(e){
   e.preventDefault();
