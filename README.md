@@ -40,6 +40,23 @@ python3 mcp_server.py   # stdio JSON-RPC
 Tools: `board_list`, `card_add`, `approval_list`, `approval_create`,
 `agents_list`, `heartbeat_report`.
 
+## Template sesi dev (proyek baru)
+
+Satu delegator, satu konteks: proyek baru jangan mulai dari folder
+kosong. Jalankan:
+
+```bash
+python3 tools/new_project.py <nama> "<tujuan>" <owner>
+# mis. python3 tools/new_project.py cekpc "Cek kesehatan PC UMKM" Ultron
+```
+
+Hasilnya folder `~/workspace/repos/<nama>` berisi README, BRIEF, LOG,
+handler (terisi dari `templates/`), `.gitignore` standar secret, git
+init + commit awal. Folder yang sudah ada ditolak. Lanjutannya dicetak
+script: Fikham buat repo GitHub private kosong nama sama, scan secret,
+push lewat ham, tambah kartu board, owner baca BRIEF + handler, Wanda
+QC Prove sebelum Merged.
+
 ## Tambah agent baru
 
 1. Bot stay-awake sesuai repo `Fikham/muse-stay-awake` CHECKLIST.
