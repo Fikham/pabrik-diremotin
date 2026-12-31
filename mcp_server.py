@@ -37,6 +37,8 @@ TOOLS = [
  {"name": "heartbeat_report", "description": "Lapor heartbeat stay-awake agent",
   "inputSchema": {"type": "object", "required": ["agent"],
    "properties": {"agent": {"type": "string"}}}},
+ {"name": "projects_list", "description": "Baca Board Projects semua proyek Diremotin (live/menunggu/ditahan)",
+  "inputSchema": {"type": "object", "properties": {}}},
  {"name": "discussion_list", "description": "Baca ruang diskusi per proyek, opsional filter room",
   "inputSchema": {"type": "object",
    "properties": {"room": {"type": "string"}}}},
@@ -70,6 +72,7 @@ def call(name, args):
                 "status": "menunggu"}
         items["items"].insert(0, item); save("approval.json", items)
         return {"ok": True, "item": item}
+    if name == "projects_list": return load("projects.json")
     if name == "discussion_list":
         d = load("discussion.json"); room = args.get("room")
         return {"rooms": d["rooms"],

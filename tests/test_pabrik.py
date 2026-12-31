@@ -21,6 +21,9 @@ try:
         except Exception: time.sleep(0.1)
     assert health["ok"], health
     code, board = req("/api/board"); assert code == 200 and board["columns"]
+    code, proj = req("/api/projects"); assert code == 200 and proj["groups"], proj
+    names = [k["name"] for g in proj["groups"] for k in g["projects"]]
+    assert "Claude Code Diremotin" in names and "Arjaya Steel" in names, names
     code, item = req("/api/approval", {"id":"apr-tes","agent":"Jarvis",
         "title":"Tes approval","kind":"keputusan"})
     assert code == 200 and item["ok"], item
@@ -42,6 +45,7 @@ try:
     with urllib.request.urlopen("http://127.0.0.1:18199/", timeout=5) as resp:
         page = resp.read().decode()
     assert 'id="mic"' in page and "MediaRecorder" in page and "draftAudio" in page
+    assert page.index("Ruang Diskusi") < page.index("Board Projects") < page.index("Approval Mailbox"), "urutan section"
     # bersihkan pesan + file voice note tes
     p = ROOT/"data"/"discussion.json"; d = json.loads(p.read_text())
     d["messages"] = [m for m in d["messages"] if m["id"] != vn["message"]["id"]]

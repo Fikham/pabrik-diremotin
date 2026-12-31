@@ -87,6 +87,8 @@ MCP_TOOLS = [
  {"name": "heartbeat_report", "description": "Lapor heartbeat stay-awake agent",
   "inputSchema": {"type": "object", "required": ["agent"],
    "properties": {"agent": {"type": "string"}}}},
+ {"name": "projects_list", "description": "Baca Board Projects semua proyek Diremotin (live/menunggu/ditahan)",
+  "inputSchema": {"type": "object", "properties": {}}},
  {"name": "discussion_list", "description": "Baca ruang diskusi per proyek, opsional filter room",
   "inputSchema": {"type": "object",
    "properties": {"room": {"type": "string"}}}},
@@ -126,6 +128,7 @@ def mcp_call(name, args, agent):
             items["items"].insert(0, item); save("approval.json", items)
         return {"ok": True, "item": item,
                 "notify": f"\u26a0\ufe0f Approval needs \u2014 {item['agent']}: {item['title']} ({item['kind']}). {item['chat_hint']}"}
+    if name == "projects_list": return load("projects.json")
     if name == "discussion_list": return discussion(args.get("room"))
     if name == "discussion_post":
         return {"ok": True, "message": discussion_post(args["room"], agent, args["text"])}
@@ -142,25 +145,28 @@ header{background:var(--navy);color:#fff;padding:20px;border-bottom:4px solid va
 header p{margin:6px 0 0;opacity:.85}main{padding:16px;display:grid;gap:16px}
 section{background:#fff;border:3px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:14px}
 h2{margin:0 0 10px}.needs{border-color:var(--oranye);box-shadow:6px 6px 0 var(--oranye)}
-.card{border:2px solid var(--navy);padding:10px;margin:8px 0;background:#fff}
-.badge{display:inline-block;background:var(--lav);border:2px solid var(--navy);padding:1px 8px;font-weight:700}
+.card{border:2px solid var(--navy);padding:10px;margin:8px 0;background:#fff;overflow-wrap:anywhere;min-width:0}
+.badge{display:inline-block;white-space:normal;overflow-wrap:anywhere;background:var(--lav);border:2px solid var(--navy);padding:1px 8px;font-weight:700}
 .badge.kartu{background:#ddd}.badge.keputusan{background:var(--oranye);color:#fff}
 button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(--lav);padding:6px 14px;cursor:pointer}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.proj .card{margin:0}.proj a{color:var(--navy);font-weight:700}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-@media(max-width:640px){.needs{order:-1}.cols{grid-template-columns:1fr}main{padding:10px}button{padding:10px 18px}}
+@media(max-width:640px){.proj{grid-template-columns:1fr}.cols{grid-template-columns:1fr}main{padding:10px}button{padding:10px 18px}}
 </style></head><body>
 <header><img class="logo" src="/logo-diremotin-white.svg" alt="DIREMOTIN — SOLUSI CERDAS • KERJA TERARAH"><h1>Pabrik Diremotin</h1><p>Board + approval mailbox tim AI. Needs you hanya keputusan Fikham.</p></header>
 <main>
-<section class="needs"><h2>⚠️ Approval Mailbox</h2><div id="approval">Memuat…</div></section>
 <section><h2>💬 Ruang Diskusi</h2>
 <label>Room <select id="room" onchange="muatDiskusi()"></select></label>
 <div id="diskusi" style="max-height:420px;overflow-y:auto;padding-right:4px">Memuat…</div>
 <div id="draft" style="display:none;margin-top:10px"></div>
-<form onsubmit="return kirimDiskusi(event)" style="display:flex;gap:8px;margin-top:10px">
-<input id="pesan" placeholder="Tulis pesan sebagai Fikham…" style="flex:1;font:inherit;padding:8px;border:2px solid var(--navy)">
+<form onsubmit="return kirimDiskusi(event)" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+<input id="pesan" placeholder="Tulis pesan sebagai Fikham…" style="flex:1;min-width:0;font:inherit;padding:8px;border:2px solid var(--navy)">
 <button type="button" id="mic" title="Tahan untuk voice note, lepas untuk selesai" style="touch-action:none;user-select:none;-webkit-user-select:none">🎤 Tahan</button>
 <button type="submit">Kirim</button></form></section>
-<section><h2>Board</h2><div class="cols" id="board">Memuat…</div></section>
+<section><h2>🗂️ Board Projects</h2><p id="proj-meta"><small>Memuat…</small></p><div id="projects">Memuat…</div></section>
+<section class="needs"><h2>⚠️ Approval Mailbox</h2><div id="approval">Memuat…</div></section>
+<section><h2>Board Kerja</h2><div class="cols" id="board">Memuat…</div></section>
 </main>
 <script>
 async function jawab(id,keputusan){
@@ -177,6 +183,12 @@ async function muat(){
         ?`<button onclick="jawab('${i.id}','acc')">ACC</button> <button onclick="jawab('${i.id}','tolak')">Tolak</button>`
         :`<small>Halaman ini cuma menunjuk — buka chat ${i.agent} untuk klik kartu izinnya.</small>`}
       </div>`).join('')||'Tidak ada yang menunggu.';
+  const pr=await (await fetch('/api/projects')).json();
+  document.getElementById('proj-meta').innerHTML='<small>Semua proyek Diremotin dalam satu board · update '+esc(pr.updated)+' · '+esc(pr.note||'')+'</small>';
+  document.getElementById('projects').innerHTML=pr.groups.map(g=>
+    `<h3>${esc(g.title)} (${g.projects.length})</h3><div class="proj">`+
+    g.projects.map(k=>`<div class="card"><b>${esc(k.name)}</b> <span class="badge">${esc(k.status)}</span><br><small>${esc(k.owner||'')}</small><br>${esc(k.detail||'')}${k.link?`<br><a href="${esc(k.link)}" target="_blank" rel="noopener">${esc(k.link)}</a>`:''}</div>`).join('')+'</div>'
+  ).join('');
   const b=await (await fetch('/api/board')).json();
   document.getElementById('board').innerHTML=b.columns.map(c=>
     `<div><h3>${c.title||c.id} (${c.cards.length})</h3>`+
@@ -299,6 +311,7 @@ class Handler(BaseHTTPRequestHandler):
             room = parse_qs(urlparse(self.path).query).get("room", [None])[0]
             self.send_json(200, discussion(room))
         elif self.path == "/api/board": self.send_json(200, load("board.json"))
+        elif self.path == "/api/projects": self.send_json(200, load("projects.json"))
         elif self.path == "/api/approval": self.send_json(200, load("approval.json"))
         elif self.path == "/api/agents": self.send_json(200, load("agents.json"))
         elif self.path == "/api/health":
@@ -407,5 +420,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8199
-    print(f"Pabrik Diremotin di http://127.0.0.1:{port}")
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    host = os.environ.get("PABRIK_HOST", "127.0.0.1")
+    print(f"Pabrik Diremotin di http://{host}:{port}")
+    ThreadingHTTPServer((host, port), Handler).serve_forever()
