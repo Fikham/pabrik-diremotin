@@ -4,11 +4,11 @@
       "id": "live",
       "projects": [
         {
-          "detail": "code.diremotin.com full auth + BYOK Keybit DeepSeek harian. Paket 1+2, langkah Claude realtime, Markdown aman + code copy + menu 3 titik reply/copy/download .md, commit f47e4c2.",
+          "detail": "code.diremotin.com full auth + BYOK Keybit DeepSeek harian. Paket 1+2, langkah Claude realtime, Markdown aman + menu 3 titik, mode izin Auto aman (WebSearch/WebFetch/curl GET auto-approve, destruktif kartu approval resume, SSRF diblokir), commit d93cf67.",
           "link": "https://code.diremotin.com",
           "name": "Claude Code Diremotin",
           "owner": "Jarvis",
-          "status": "Live, Markdown + menu bubble beres",
+          "status": "Live, auto-approve + kartu approval beres",
           "updated": "2027-01-01"
         },
         {
@@ -140,5 +140,5 @@
     }
   ],
   "note": "Satu board semua proyek Diremotin. Update file ini tiap proyek selesai/berubah status. Tanpa secret/token/kredensial.",
-  "updated": "1 Jan 2027 07.10 WIB"
+  "updated": "2027-01-01"
 }
