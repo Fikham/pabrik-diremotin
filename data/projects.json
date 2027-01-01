@@ -4,11 +4,11 @@
       "id": "live",
       "projects": [
         {
-          "detail": "code.diremotin.com: auth pemilik + BYOK Keybit DeepSeek, Langkah Claude/token, Markdown copy/reply, file manager ZIP, plugin/skills/MCP, checkpoint/Git/terminal/preview, izin Auto aman/Ask/Bypass. 1 Jan 2027: 10 efek UI vanilla (gooey, voice glow/ring + dikte browser, image accordion, border beam, create menu, liquid metal, follow-through slider, thinking orbs, distortion wave kirim) + toggle Efek UI + reduced-motion, commit 6e55284.",
+          "detail": "code.diremotin.com: auth pemilik + BYOK Keybit DeepSeek, Langkah Claude/token, Markdown copy/reply, file manager ZIP, plugin/skills/MCP, checkpoint/Git/terminal/preview, izin Auto aman/Ask/Bypass. 1 Jan 2027: 10 efek UI vanilla (gooey, voice glow/ring + dikte browser, image accordion, border beam, create menu, liquid metal, follow-through slider, thinking orbs, distortion wave kirim) + toggle Efek UI + reduced-motion, commit 6e55284. Perbaikan 1 Jan 2027 11.42 WIB: Langkah/tool cards auto-hide sesudah selesai, segitiga toggle buka/tutup stabil, header HP 390 muat semua ikon, commit 21480dd.",
           "link": "https://code.diremotin.com",
           "name": "Claude Code Diremotin",
           "owner": "Jarvis",
-          "status": "Live, 10 efek UI vanilla + dikte suara beres",
+          "status": "Live, auto-hide Langkah + header HP beres",
           "updated": "2027-01-01"
         },
         {
@@ -140,5 +140,5 @@
     }
   ],
   "note": "Satu board semua proyek Diremotin. Update file ini tiap proyek selesai/berubah status. Tanpa secret/token/kredensial.",
-  "updated": "2027-01-01 11.31 WIB"
+  "updated": "2027-01-01 11:47 WIB"
 }
