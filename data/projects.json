@@ -1,1 +1,144 @@
-{"groups":[{"id":"live","projects":[{"detail":"code.diremotin.com full auth pemilik + BYOK Keybit kb/auto-keybit. UI Space 1:1, file manager ekspor/impor ZIP, plugin/skills/MCP, slash commands, checkpoint/undo, Git, terminal, usage. Perbaikan 1 Jan: segitiga benar-benar hide/reveal panel stabil, timeline Langkah Claude realtime tersimpan (checkpoint/sesi/teks/tool/result/selesai), thoughts asli tampil bila provider mengirim thinking block, token kumulatif streaming dan final result akurat. Repo Fikham/claude-code-diremotin commit b600044 terpush.","link":"https://code.diremotin.com","name":"Claude Code Diremotin","owner":"Jarvis","status":"Live, paket 1+2 + perbaikan segitiga beres"},{"detail":"Website scroll-3D gerbang mewah + shop 6 produk live anonim (nama/foto/testimoni klien dianonimkan, tanpa QR/checkout). Repo commit 2c80b6d, Kuma ham+myid Up. Pitching Mas Rosyid terkirim centang satu, jangan susul. Video promo 28 dtk QC Wanda approve revisi, belum posting: 4 klaim belum terkonfirmasi pemilik.","link":"https://arjayasteel.diremotin.com","name":"Arjaya Steel","owner":"Jarvis + Ultron + Wanda","status":"Live versi anonim"},{"detail":"Board + approval mailbox + ruang diskusi + voice note + Board Projects ini. MCP HTTP 8 tools, Moon landing tailnet dan posting ruang diskusi terbukti. Museang/Ultron/Wanda lewat hub Jarvis. Desktop Rust+Tauri .deb terbukti, APK Kotlin scaffold belum build.","link":"https://pabrik.diremotin.com","name":"Pabrik Diremotin","owner":"Jarvis + Moon RF1","status":"Live"},{"detail":"Obsidian vault + Quartz, Cloudflare Access hanya email pemilik. Zona family/private PIC Moon, diremotin PIC Jarvis, devlog/backlog. Quartz publish family/devlog/backlog saja, Kuma dua sisi Up.","link":"https://brain.diremotin.com","name":"Brain Diremotin","owner":"Jarvis + Moon RF1","status":"Live terkunci Access"},{"detail":"Promo akhir tahun dicabut terjadwal 1 Jan 2027 00.05 WIB, harga Bikin Website kembali Rp2.000.000*/tahun di home dan /umkm, terverifikasi publik. Repo Fikham/diremotin-web commit caf98e3.","link":"https://diremotin.com","name":"Diremotin.com","owner":"Jarvis + Museang + Ultron","status":"Live, promo dicabut"},{"detail":"Website akad mobil syariah Ang Maksum, paket tahun pertama lunas Rp250.000. Katalog 12 contoh berlabel, kalkulator, magic-link auth. Menunggu stok/foto asli Ang dan rollback visual Tentang Kami.","link":"https://nurfatia.biz.id","name":"Nurfatia (Adam Masum)","owner":"Jarvis","status":"Live"},{"detail":"Bridge polling + supervisor + counter per jam Jarvis, Wanda, Ultron, Museang. Webhook kosong terverifikasi. VM tetap bisa berganti, heartbeat bisa basi belasan menit, bukan 24/7 mutlak. Pelajaran di repo Fikham/muse-stay-awake.","link":"","name":"Stay-awake Telegram tim","owner":"Jarvis","status":"Live 4 agent"},{"detail":"Satu halaman kabar tim: Jarvis tulis Kabar Terbaru/proposal, Museang kelola Layanan & Harga. Dua proposal menunggu Fikham: portofolio AI Agent dan materi promo.","link":"","name":"Ruang Kabar Diremotin","owner":"Museang + Jarvis","status":"Live, halaman bersama"},{"detail":"Starter terbayar $1 periode 30 Des 2026-30 Jan 2027, renew $6 bila tidak batal, pengingat keputusan 27 Jan 2027. TTS Moon aktif voice note Telegram, ElevenCreative MCP belum terpasang (OAuth Fikham).","link":"","name":"ElevenLabs Moon TTS","owner":"Moon RF1","status":"Aktif"}],"title":"🟢 Live / Beres"},{"id":"menunggu","projects":[{"detail":"Tiga PNG CONTOH struk lunas/belum lunas-DP/manual + jawaban badge/WIB/QR belum terkirim ke Wanda, belum ETA/blocker. Item approval apr-struk-kasir-museang-20261231.","link":"","name":"Kasir Struk Museang","owner":"Museang","status":"Menunggu paket QC"},{"detail":"Reels simetris v2 sempat live lalu terhapus karena terlihat kepotong. Fikham perintahkan upload ulang semua sosmed termasuk YouTube/TikTok 31 Des, hasil link per kanal belum tercatat, reel lama belum arsip.","link":"","name":"Reels v2 Ultron","owner":"Ultron","status":"Menunggu link per kanal"},{"detail":"Bug rekap tap kalender diperbaiki lab, branch jarvis/brief-kalender-20261228 commit 6d425bb terpush, produksi belum berubah. Rilis prod kewenangan Moon, zero-ALTER.","link":"","name":"Telering Absen tap kalender","owner":"Jarvis + Moon RF1","status":"Menunggu uji HP + review Moon"},{"detail":"Min C Muse membaca warisan memori Min C Original (chatbot CariLokerCirebon) sebagai backup, hasil belum dilaporkan.","link":"","name":"Min C backup warisan","owner":"Min C Muse","status":"Menunggu hasil baca"},{"detail":"Caption pembuka 2027 masuk QC Wanda, Ultron posting 1 Jan sesudah cleanup promo beres supaya caption dan website tidak beda harga.","link":"","name":"Caption pembuka 2027","owner":"Museang + Wanda + Ultron","status":"QC Wanda"}],"title":"🟡 Menunggu"},{"id":"ditahan","projects":[{"detail":"Ide cek kesehatan PC + Klinik Website UMKM lolos saring Wanda bersyarat, brief QC siap. Jangan brief QC/bangun/posting sebelum keputusan baru Fikham.","link":"","name":"Brainstorm Cek PC cekpc.my.id","owner":"Ditahan Fikham","status":"Ditahan sejak 27 Des"},{"detail":"Video 28 dtk revisi QC beres, posting ditahan sampai 4 klaim terkonfirmasi Mas Rosyid atau dilunakkan, caption final + safe zone + lisensi musik + ACC Fikham.","link":"","name":"Video promo Arjaya posting","owner":"Ultron","status":"Ditahan klaim pemilik"},{"detail":"Demo client terpisah sandbox read-only/kuota terbatas tanpa akses key/workspace pemilik, sandbox container per sesi, sisa kuota Keybit: belum aktif, dilabeli jujur di panel Backend.","link":"","name":"Demo client Claude Code","owner":"Jarvis","status":"Belum dibangun"}],"title":"🔴 Ditahan"}],"note":"Satu board semua proyek Diremotin. Update file ini tiap proyek selesai/berubah status. Tanpa secret/token/kredensial.","updated":"1 Jan 2027 06.55 WIB"}
+{
+  "groups": [
+    {
+      "id": "live",
+      "projects": [
+        {
+          "detail": "code.diremotin.com full auth + BYOK Keybit DeepSeek harian. Paket 1+2, langkah Claude realtime, Markdown aman + code copy + menu 3 titik reply/copy/download .md, commit f47e4c2.",
+          "link": "https://code.diremotin.com",
+          "name": "Claude Code Diremotin",
+          "owner": "Jarvis",
+          "status": "Live, Markdown + menu bubble beres",
+          "updated": "2027-01-01"
+        },
+        {
+          "detail": "Website scroll-3D gerbang mewah + shop 6 produk live anonim (nama/foto/testimoni klien dianonimkan, tanpa QR/checkout). Repo commit 2c80b6d, Kuma ham+myid Up. Pitching Mas Rosyid terkirim centang satu, jangan susul. Video promo 28 dtk QC Wanda approve revisi, belum posting: 4 klaim belum terkonfirmasi pemilik.",
+          "link": "https://arjayasteel.diremotin.com",
+          "name": "Arjaya Steel",
+          "owner": "Jarvis + Ultron + Wanda",
+          "status": "Live versi anonim"
+        },
+        {
+          "detail": "Board + approval mailbox + ruang diskusi + voice note + Board Projects ini. MCP HTTP 8 tools, Moon landing tailnet dan posting ruang diskusi terbukti. Museang/Ultron/Wanda lewat hub Jarvis. Desktop Rust+Tauri .deb terbukti, APK Kotlin scaffold belum build.",
+          "link": "https://pabrik.diremotin.com",
+          "name": "Pabrik Diremotin",
+          "owner": "Jarvis + Moon RF1",
+          "status": "Live"
+        },
+        {
+          "detail": "Obsidian vault + Quartz, Cloudflare Access hanya email pemilik. Zona family/private PIC Moon, diremotin PIC Jarvis, devlog/backlog. Quartz publish family/devlog/backlog saja, Kuma dua sisi Up.",
+          "link": "https://brain.diremotin.com",
+          "name": "Brain Diremotin",
+          "owner": "Jarvis + Moon RF1",
+          "status": "Live terkunci Access"
+        },
+        {
+          "detail": "Promo akhir tahun dicabut terjadwal 1 Jan 2027 00.05 WIB, harga Bikin Website kembali Rp2.000.000*/tahun di home dan /umkm, terverifikasi publik. Repo Fikham/diremotin-web commit caf98e3.",
+          "link": "https://diremotin.com",
+          "name": "Diremotin.com",
+          "owner": "Jarvis + Museang + Ultron",
+          "status": "Live, promo dicabut"
+        },
+        {
+          "detail": "Website akad mobil syariah Ang Maksum, paket tahun pertama lunas Rp250.000. Katalog 12 contoh berlabel, kalkulator, magic-link auth. Menunggu stok/foto asli Ang dan rollback visual Tentang Kami.",
+          "link": "https://nurfatia.biz.id",
+          "name": "Nurfatia (Adam Masum)",
+          "owner": "Jarvis",
+          "status": "Live"
+        },
+        {
+          "detail": "Bridge polling + supervisor + counter per jam Jarvis, Wanda, Ultron, Museang. Webhook kosong terverifikasi. VM tetap bisa berganti, heartbeat bisa basi belasan menit, bukan 24/7 mutlak. Pelajaran di repo Fikham/muse-stay-awake.",
+          "link": "",
+          "name": "Stay-awake Telegram tim",
+          "owner": "Jarvis",
+          "status": "Live 4 agent"
+        },
+        {
+          "detail": "Satu halaman kabar tim: Jarvis tulis Kabar Terbaru/proposal, Museang kelola Layanan & Harga. Dua proposal menunggu Fikham: portofolio AI Agent dan materi promo.",
+          "link": "",
+          "name": "Ruang Kabar Diremotin",
+          "owner": "Museang + Jarvis",
+          "status": "Live, halaman bersama"
+        },
+        {
+          "detail": "Starter terbayar $1 periode 30 Des 2026-30 Jan 2027, renew $6 bila tidak batal, pengingat keputusan 27 Jan 2027. TTS Moon aktif voice note Telegram, ElevenCreative MCP belum terpasang (OAuth Fikham).",
+          "link": "",
+          "name": "ElevenLabs Moon TTS",
+          "owner": "Moon RF1",
+          "status": "Aktif"
+        }
+      ],
+      "title": "🟢 Live / Beres"
+    },
+    {
+      "id": "menunggu",
+      "projects": [
+        {
+          "detail": "Tiga PNG CONTOH struk lunas/belum lunas-DP/manual + jawaban badge/WIB/QR belum terkirim ke Wanda, belum ETA/blocker. Item approval apr-struk-kasir-museang-20261231.",
+          "link": "",
+          "name": "Kasir Struk Museang",
+          "owner": "Museang",
+          "status": "Menunggu paket QC"
+        },
+        {
+          "detail": "Reels simetris v2 sempat live lalu terhapus karena terlihat kepotong. Fikham perintahkan upload ulang semua sosmed termasuk YouTube/TikTok 31 Des, hasil link per kanal belum tercatat, reel lama belum arsip.",
+          "link": "",
+          "name": "Reels v2 Ultron",
+          "owner": "Ultron",
+          "status": "Menunggu link per kanal"
+        },
+        {
+          "detail": "Bug rekap tap kalender diperbaiki lab, branch jarvis/brief-kalender-20261228 commit 6d425bb terpush, produksi belum berubah. Rilis prod kewenangan Moon, zero-ALTER.",
+          "link": "",
+          "name": "Telering Absen tap kalender",
+          "owner": "Jarvis + Moon RF1",
+          "status": "Menunggu uji HP + review Moon"
+        },
+        {
+          "detail": "Min C Muse membaca warisan memori Min C Original (chatbot CariLokerCirebon) sebagai backup, hasil belum dilaporkan.",
+          "link": "",
+          "name": "Min C backup warisan",
+          "owner": "Min C Muse",
+          "status": "Menunggu hasil baca"
+        },
+        {
+          "detail": "Caption pembuka 2027 masuk QC Wanda, Ultron posting 1 Jan sesudah cleanup promo beres supaya caption dan website tidak beda harga.",
+          "link": "",
+          "name": "Caption pembuka 2027",
+          "owner": "Museang + Wanda + Ultron",
+          "status": "QC Wanda"
+        }
+      ],
+      "title": "🟡 Menunggu"
+    },
+    {
+      "id": "ditahan",
+      "projects": [
+        {
+          "detail": "Ide cek kesehatan PC + Klinik Website UMKM lolos saring Wanda bersyarat, brief QC siap. Jangan brief QC/bangun/posting sebelum keputusan baru Fikham.",
+          "link": "",
+          "name": "Brainstorm Cek PC cekpc.my.id",
+          "owner": "Ditahan Fikham",
+          "status": "Ditahan sejak 27 Des"
+        },
+        {
+          "detail": "Video 28 dtk revisi QC beres, posting ditahan sampai 4 klaim terkonfirmasi Mas Rosyid atau dilunakkan, caption final + safe zone + lisensi musik + ACC Fikham.",
+          "link": "",
+          "name": "Video promo Arjaya posting",
+          "owner": "Ultron",
+          "status": "Ditahan klaim pemilik"
+        },
+        {
+          "detail": "Demo client terpisah sandbox read-only/kuota terbatas tanpa akses key/workspace pemilik, sandbox container per sesi, sisa kuota Keybit: belum aktif, dilabeli jujur di panel Backend.",
+          "link": "",
+          "name": "Demo client Claude Code",
+          "owner": "Jarvis",
+          "status": "Belum dibangun"
+        }
+      ],
+      "title": "🔴 Ditahan"
+    }
+  ],
+  "note": "Satu board semua proyek Diremotin. Update file ini tiap proyek selesai/berubah status. Tanpa secret/token/kredensial.",
+  "updated": "1 Jan 2027 07.10 WIB"
+}
